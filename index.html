@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"/>
+<meta name="robots" content="noindex"/>
+<title>SMW Command Center — Prototype</title>
+<link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css" rel="stylesheet"/>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0d0e10;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px;font-family:'Barlow',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.smw-proto{display:flex;justify-content:center}
+.smw-proto .phone{width:344px;height:702px;background:#15171a;border:1px solid #2a2f35;border-radius:34px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.smw-proto .sb{height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;color:#f0eee9;font-size:13px;font-weight:500;background:#101316;flex-shrink:0;z-index:2}
+.smw-proto .sb .r{display:flex;gap:6px;align-items:center;color:#cdd2d7;font-size:14px}
+.smw-proto .vp{flex:1;position:relative;overflow:hidden}
+.smw-proto .tab{position:absolute;inset:0;display:none;flex-direction:column}
+.smw-proto .tab.active{display:flex}
+.smw-proto .screen{position:absolute;inset:0;display:flex;flex-direction:column;background:#15171a;transform:translateX(100%);transition:transform .27s cubic-bezier(.4,0,.2,1)}
+.smw-proto .screen.show{transform:translateX(0)}
+.smw-proto .scroll{flex:1;overflow-y:auto}
+.smw-proto .scroll::-webkit-scrollbar{width:0}
+.smw-proto .pad{padding:14px}
+
+.smw-proto .banner{padding:4px 16px 12px;background:#101316;border-bottom:2px solid #f4a92b;flex-shrink:0}
+.smw-proto .brandrow{display:flex;align-items:center;justify-content:space-between}
+.smw-proto .brand{display:flex;align-items:center;gap:11px}
+.smw-proto .wm{display:flex;flex-direction:column;line-height:1}
+.smw-proto .wm .s{font-family:'Oswald';font-weight:700;font-size:18px;letter-spacing:.6px;color:#f0eee9}
+.smw-proto .wm .m{font-family:'Oswald';font-weight:500;font-size:8.5px;letter-spacing:3.4px;color:#f4a92b;margin-top:3px}
+.smw-proto .ab-r{display:flex;align-items:center;gap:11px}
+.smw-proto .iconbtn{width:36px;height:36px;border-radius:10px;background:#1a1d21;border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;color:#cdd2d7;font-size:18px;position:relative;cursor:pointer}
+.smw-proto .ndot{position:absolute;top:8px;right:9px;width:7px;height:7px;border-radius:50%;background:#e0736a;border:1.5px solid #1a1d21}
+.smw-proto .me{width:36px;height:36px;border-radius:50%;background:#f4a92b;color:#15171a;display:flex;align-items:center;justify-content:center;font-family:'Oswald';font-weight:600;font-size:14px}
+.smw-proto .greetrow{display:flex;align-items:center;justify-content:space-between;margin-top:11px;padding-top:10px;border-top:1px solid rgba(255,255,255,.07)}
+.smw-proto .greet{font-size:16px;font-weight:500;color:#f0eee9}
+.smw-proto .greet b{color:#f4a92b;font-weight:500}
+.smw-proto .date{font-family:'Oswald';font-weight:500;font-size:10px;letter-spacing:1.4px;color:#9aa3ab}
+
+.smw-proto .statgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:18px}
+.smw-proto .stat{background:#1a1d21;border:1px solid rgba(255,255,255,.06);border-radius:13px;padding:11px 13px;position:relative;cursor:pointer;transition:transform .08s,background .15s}
+.smw-proto .stat:active{transform:scale(.97);background:#1f242a}
+.smw-proto .stat .go{position:absolute;top:10px;right:11px;font-size:13px;color:#4d545b}
+.smw-proto .stat .n{font-family:'Oswald';font-weight:600;font-size:25px;line-height:1;color:#f0eee9}
+.smw-proto .stat .l{font-size:11.5px;color:#9aa3ab;margin-top:5px}
+.smw-proto .stat .n.amber{color:#f4a92b}.smw-proto .stat .n.blue{color:#6ea8d8}
+.smw-proto .sec{display:flex;align-items:center;gap:8px;margin:0 2px 9px}
+.smw-proto .eyebrow{font-family:'Oswald';font-weight:500;font-size:10.5px;letter-spacing:1.6px;color:#9aa3ab}
+.smw-proto .chip{font-family:'Oswald';font-weight:600;font-size:11px;min-width:19px;height:19px;padding:0 5px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center}
+.smw-proto .chip.green{background:rgba(123,191,106,.16);color:#8fd07e}
+.smw-proto .chip.red{background:rgba(224,115,106,.16);color:#e89089}
+.smw-proto .card{background:#1a1d21;border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:2px 14px;margin-bottom:18px}
+.smw-proto .row{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid rgba(255,255,255,.06)}
+.smw-proto .row:first-child{border-top:none}
+.smw-proto .row.tap{cursor:pointer}
+.smw-proto .row.tap:active{background:rgba(255,255,255,.04)}
+.smw-proto .av{width:39px;height:39px;border-radius:50%;background:#23272d;display:flex;align-items:center;justify-content:center;font-family:'Oswald';font-weight:600;font-size:13.5px;color:#e7e9ec;position:relative;flex-shrink:0;border:1.5px solid #3a4047}
+.smw-proto .av.on{border-color:#7bbf6a}.smw-proto .av.idle{border-color:#f4a92b}
+.smw-proto .pres{position:absolute;bottom:-1px;right:-1px;width:11px;height:11px;border-radius:50%;border:2px solid #1a1d21}
+.smw-proto .pres.on{background:#7bbf6a}.smw-proto .pres.idle{background:#f4a92b}
+.smw-proto .main{flex:1;min-width:0}
+.smw-proto .l1{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.smw-proto .nm{font-size:14px;font-weight:500;color:#f0eee9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.smw-proto .l2{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:3px}
+.smw-proto .job{font-size:12.5px;color:#aeb4ba;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.smw-proto .job b{color:#e7e9ec;font-weight:500}
+.smw-proto .time{font-size:11.5px;color:#7e858c;flex-shrink:0}
+.smw-proto .pill{font-size:11px;font-weight:500;padding:3px 9px;border-radius:20px;display:inline-flex;align-items:center;gap:4px;flex-shrink:0;white-space:nowrap}
+.smw-proto .pill .pd{width:5px;height:5px;border-radius:50%}
+.smw-proto .pill.site{background:rgba(110,168,216,.15);color:#8fbce4}
+.smw-proto .pill.bay{background:rgba(255,255,255,.07);color:#aeb4ba}
+.smw-proto .pill.idle{background:rgba(244,169,43,.15);color:#f4b657}
+.smw-proto .ai{width:37px;height:37px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.smw-proto .ai.red{background:rgba(224,115,106,.14);color:#e0736a}
+.smw-proto .ai.amber{background:rgba(244,169,43,.14);color:#f4a92b}
+.smw-proto .ai.blue{background:rgba(110,168,216,.14);color:#6ea8d8}
+.smw-proto .at{font-size:13.5px;font-weight:500;color:#f0eee9}
+.smw-proto .as{font-size:12px;color:#9aa3ab;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.smw-proto .chev{color:#5f666d;font-size:18px;flex-shrink:0}
+.smw-proto .more{display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 0;border-top:1px solid rgba(255,255,255,.06);color:#c9cfd5;font-size:12.5px;font-weight:500;cursor:pointer}
+.smw-proto .more i{font-size:15px;color:#9aa3ab}
+
+.smw-proto .nav{height:66px;background:#16191d;border-top:1px solid rgba(255,255,255,.07);display:flex;align-items:flex-start;justify-content:space-around;padding-top:9px;flex-shrink:0;position:relative;z-index:30}
+.smw-proto .nav.hidden{display:none}
+.smw-proto .ni{display:flex;flex-direction:column;align-items:center;gap:3px;color:#7e858c;font-size:10.5px;width:56px;position:relative;cursor:pointer}
+.smw-proto .ni i{font-size:22px}
+.smw-proto .ni.active{color:#f4a92b}
+.smw-proto .ni .b{position:absolute;top:-4px;right:9px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#e0736a;color:#fff;font-size:10px;font-weight:600;display:flex;align-items:center;justify-content:center;border:1.5px solid #16191d}
+.smw-proto .fab{width:54px;height:54px;border-radius:50%;background:#f4a92b;color:#15171a;display:flex;align-items:center;justify-content:center;font-size:27px;margin-top:-20px;box-shadow:0 0 0 5px #16191d;cursor:pointer}
+
+.smw-proto .dbar{height:54px;display:flex;align-items:center;gap:6px;padding:0 8px 0 4px;background:#101316;border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0}
+.smw-proto .bk{width:42px;height:42px;background:transparent;border:none;color:#e7e9ec;font-size:25px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.smw-proto .htitleblk{flex:1;min-width:0}
+.smw-proto .htitle{font-size:16px;font-weight:500;color:#f0eee9;line-height:1.15}
+.smw-proto .hsub{font-size:11.5px;color:#9aa3ab;line-height:1.2;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.smw-proto .heyebrow{font-family:'Oswald';font-weight:500;font-size:9.5px;letter-spacing:1.4px;color:#7e858c;line-height:1}
+.smw-proto .barbtn{background:transparent;border:none;color:#f4a92b;font-size:13px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:5px;padding:8px;font-family:inherit;flex-shrink:0}
+.smw-proto .barbtn i{font-size:16px}
+.smw-proto .info{width:40px;height:40px;background:transparent;border:none;color:#9aa3ab;font-size:21px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+
+.smw-proto .wono{display:inline-flex;align-items:center;gap:6px;font-family:'Oswald';font-weight:500;font-size:11.5px;letter-spacing:1px;color:#9aa3ab;background:#1a1d21;border:1px solid rgba(255,255,255,.07);padding:5px 11px;border-radius:7px;margin-bottom:13px}
+.smw-proto .dgrid{display:grid;grid-template-columns:1fr 1fr;gap:17px 14px;background:#1a1d21;border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:17px 16px;margin-bottom:13px}
+.smw-proto .cl{font-family:'Oswald';font-weight:500;font-size:9.5px;letter-spacing:1.4px;color:#7e858c;margin-bottom:6px}
+.smw-proto .cv{font-size:14px;color:#e7e9ec;font-weight:500}
+.smw-proto .cell.biz .cv{font-size:16.5px}
+.smw-proto .upill{display:inline-flex;align-items:center;font-size:12px;font-weight:500;padding:3px 11px;border-radius:20px}
+.smw-proto .dl{font-family:'Oswald';font-weight:500;font-size:9.5px;letter-spacing:1.4px;color:#7e858c;margin:0 0 8px 2px}
+.smw-proto .descwrap{background:#1a1d21;border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:14px;margin-bottom:13px}
+.smw-proto .desc{font-size:13px;line-height:1.6;color:#c4cace}
+.smw-proto .desc.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.smw-proto .descmore{display:inline-flex;align-items:center;gap:4px;margin-top:9px;color:#f4a92b;font-size:12.5px;font-weight:500;background:none;border:none;cursor:pointer;padding:0;font-family:inherit}
+.smw-proto .hist{background:#1a1d21;border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:2px 14px;margin-bottom:14px}
+.smw-proto .he{display:flex;align-items:flex-start;gap:11px;padding:11px 0;border-top:1px solid rgba(255,255,255,.06)}
+.smw-proto .he:first-child{border-top:none}
+.smw-proto .hdot{width:9px;height:9px;border-radius:50%;margin-top:4px;flex-shrink:0}
+.smw-proto .hs{font-size:13px;font-weight:500;color:#f0eee9}
+.smw-proto .hby{font-size:11.5px;color:#8b9298;margin-top:2px}
+.smw-proto .ht{font-size:11px;color:#7e858c;white-space:nowrap;flex-shrink:0}
+.smw-proto .addst{display:flex;align-items:center;justify-content:center;gap:7px;padding:12px 0;border-top:1px solid rgba(255,255,255,.06);color:#f4a92b;font-size:12.5px;font-weight:500;cursor:pointer}
+.smw-proto .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+.smw-proto .act{display:flex;align-items:center;justify-content:center;gap:8px;padding:13px 0;border-radius:13px;font-size:13.5px;font-weight:500;cursor:pointer;border:1px solid;font-family:inherit}
+.smw-proto .act:active{transform:scale(.98)}
+.smw-proto .act.prim{background:rgba(244,169,43,.13);border-color:rgba(244,169,43,.4);color:#f4b657}
+.smw-proto .act.sec{background:#1a1d21;border-color:rgba(255,255,255,.1);color:#c9cfd5}
+.smw-proto .act i{font-size:18px}
+
+.smw-proto .jcard{background:#1a1d21;border:1px solid rgba(255,255,255,.09);border-radius:15px;padding:13px 14px;margin-bottom:11px;cursor:pointer}
+.smw-proto .jcard:active{background:#1f242a}
+.smw-proto .jc2{display:flex;justify-content:space-between;gap:10px;margin-bottom:9px}
+.smw-proto .jc2:last-child{margin-bottom:0}
+.smw-proto .jcl{font-family:'Oswald';font-weight:500;font-size:8.5px;letter-spacing:1.2px;color:#7e858c;margin-bottom:3px}
+.smw-proto .jcv{font-size:13.5px;color:#e7e9ec;font-weight:500}
+.smw-proto .jcv.biz{font-size:15px}
+.smw-proto .jcright{text-align:right}
+.smw-proto .jissue{border-top:1px solid rgba(255,255,255,.06);margin-top:10px;padding-top:9px;font-size:12px;color:#9aa3ab;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+.smw-proto .seg{display:flex;background:#1a1d21;border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:3px;margin:12px 14px 0;flex-shrink:0}
+.smw-proto .segbtn{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px;border-radius:9px;font-size:13px;font-weight:500;color:#9aa3ab;cursor:pointer;border:none;background:transparent;font-family:inherit}
+.smw-proto .segbtn i{font-size:16px}
+.smw-proto .segbtn.active{background:rgba(244,169,43,.15);color:#f4b657}
+.smw-proto .ctx{display:flex;align-items:center;gap:8px;margin:11px 14px 2px;padding:8px 12px;border-radius:10px;font-size:12px;flex-shrink:0}
+.smw-proto .ctx i{font-size:15px;flex-shrink:0}
+.smw-proto .ctx.cust{background:rgba(123,191,106,.12);color:#9bd089}
+.smw-proto .ctx.intl{background:rgba(244,169,43,.12);color:#f4b657}
+.smw-proto .ctx b{font-weight:500}
+.smw-proto .hideme{display:none!important}
+.smw-proto .sys{display:flex;justify-content:center;margin:13px 0 9px}
+.smw-proto .syschip{background:#1a1d21;border:1px solid rgba(255,255,255,.08);color:#9aa3ab;font-size:11px;padding:5px 12px;border-radius:20px;display:inline-flex;gap:6px;align-items:center;max-width:90%}
+.smw-proto .syschip i{font-size:13px}
+.smw-proto .syschip.doc{color:#f4b657;border-color:rgba(244,169,43,.32);background:rgba(244,169,43,.07)}
+.smw-proto .msg{display:flex;gap:9px;margin:11px 0;align-items:flex-end}
+.smw-proto .msg.out{flex-direction:row-reverse}
+.smw-proto .mav{width:30px;height:30px;border-radius:50%;background:#23272d;border:1px solid #3a4047;display:flex;align-items:center;justify-content:center;font-family:'Oswald';font-weight:600;font-size:11px;color:#cdd2d7;flex-shrink:0}
+.smw-proto .mcol{max-width:80%;display:flex;flex-direction:column}
+.smw-proto .msg.out .mcol{align-items:flex-end}
+.smw-proto .msender{font-size:11px;color:#8fbce4;margin:0 0 3px 3px;font-weight:500}
+.smw-proto .bub{padding:9px 12px;font-size:13.5px;line-height:1.45;border-radius:15px}
+.smw-proto .msg.in .bub{background:#23272d;color:#e7e9ec;border-bottom-left-radius:5px}
+.smw-proto .msg.out .bub{background:rgba(244,169,43,.15);border:1px solid rgba(244,169,43,.4);color:#f2e6cf;border-bottom-right-radius:5px}
+.smw-proto .meta{font-size:10.5px;color:#7e858c;margin-top:4px;padding:0 3px;display:flex;gap:5px;align-items:center}
+.smw-proto .meta .rd{color:#6ea8d8;display:inline-flex;align-items:center;gap:3px;cursor:pointer}
+.smw-proto .meta .rd i{font-size:13px}
+.smw-proto .seenpill{display:inline-flex;align-items:center;gap:5px;border:1px dashed rgba(244,169,43,.45);border-radius:20px;padding:2px 8px;color:#f4b657;font-size:10px;font-weight:600;letter-spacing:.4px;cursor:pointer}
+.smw-proto .seenav{display:inline-flex;margin-left:2px}
+.smw-proto .seenav span{width:15px;height:15px;border-radius:50%;background:#3a4047;border:1px solid #191c20;margin-left:-4px;font-size:7px;display:flex;align-items:center;justify-content:center;color:#e7e9ec;font-family:'Oswald';font-weight:600}
+.smw-proto .schedbub{margin:11px 0;border:1px dashed rgba(244,169,43,.5);border-radius:14px;padding:9px 12px;background:rgba(244,169,43,.05)}
+.smw-proto .schedhd{display:flex;align-items:center;gap:6px;color:#f4b657;font-size:10px;font-weight:600;letter-spacing:.5px}
+.smw-proto .schedtx{font-size:13px;color:#c9b994;margin-top:5px;line-height:1.4}
+
+.smw-proto .composer2{display:flex;align-items:center;gap:9px;padding:10px 12px;border-top:1px solid rgba(255,255,255,.07);background:#16191d;flex-shrink:0}
+.smw-proto .attach{width:38px;height:38px;border-radius:50%;background:#23272d;border:1px solid rgba(255,255,255,.09);color:#aeb4ba;font-size:20px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.smw-proto .cin{flex:1;background:#23272d;border:1px solid rgba(255,255,255,.11);border-radius:21px;padding:10px 15px;color:#f0eee9;font-size:13px;outline:none;font-family:inherit}
+.smw-proto .cin:focus{border-color:rgba(244,169,43,.5)}
+.smw-proto .send{width:40px;height:40px;border-radius:50%;background:#f4a92b;color:#15171a;border:none;font-size:19px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.smw-proto .locked{display:flex;align-items:center;gap:11px;padding:12px 14px;border-top:1px solid rgba(255,255,255,.07);background:#16191d;flex-shrink:0}
+.smw-proto .lockic{width:34px;height:34px;border-radius:9px;background:rgba(244,169,43,.12);color:#f4a92b;font-size:17px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.smw-proto .locktext{flex:1;font-size:11.5px;color:#9aa3ab;line-height:1.35}
+.smw-proto .openbtn{padding:8px 12px;border-radius:9px;background:transparent;border:1px solid rgba(244,169,43,.45);color:#f4b657;font-size:12px;font-weight:500;cursor:pointer;font-family:inherit;flex-shrink:0;white-space:nowrap}
+
+.smw-proto .tstep{display:flex;gap:12px;padding:2px 0}
+.smw-proto .trail{display:flex;flex-direction:column;align-items:center;flex-shrink:0}
+.smw-proto .tnode{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;border:2px solid #3a4047;color:#6b727a;background:#15171a}
+.smw-proto .tnode.done{background:rgba(123,191,106,.16);border-color:#7bbf6a;color:#7bbf6a}
+.smw-proto .tnode.cur{background:#f4a92b;border-color:#f4a92b;color:#15171a}
+.smw-proto .tconn{width:2px;flex:1;background:#2a2f35;min-height:18px}
+.smw-proto .tbody{flex:1;padding-bottom:16px;min-width:0}
+.smw-proto .tname{font-size:14px;font-weight:500;color:#f0eee9;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.smw-proto .tname.up{color:#8b9298;font-weight:400}
+.smw-proto .tmeta{font-size:11.5px;color:#7e858c;margin-top:3px}
+.smw-proto .curtag{font-size:9px;font-weight:600;letter-spacing:.5px;padding:2px 7px;border-radius:5px;background:rgba(244,169,43,.18);color:#f4b657;text-transform:uppercase}
+.smw-proto .stephandle{display:flex;align-items:center;gap:10px;color:#5f666d;font-size:17px}
+.smw-proto .stephandle .x{color:#e0736a;cursor:pointer}
+.smw-proto .tstep.tap{cursor:pointer}
+.smw-proto .addstep{display:flex;align-items:center;justify-content:center;gap:8px;border:1px dashed rgba(255,255,255,.16);border-radius:13px;padding:13px;color:#e7e9ec;font-size:13px;font-weight:500;cursor:pointer;margin-top:6px}
+.smw-proto .cnote{display:flex;align-items:center;gap:7px;font-size:12px;color:#6ea8d8;margin-top:14px;padding:0 2px}
+.smw-proto .custhd{display:flex;align-items:center;gap:10px;padding:13px 16px;background:#101316;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0}
+.smw-proto .custbody{font-size:20px;font-weight:500;color:#f0eee9}
+.smw-proto .custsub{font-size:13px;color:#9aa3ab;margin-top:3px}
+.smw-proto .eta{display:flex;align-items:center;gap:9px;border:1px solid rgba(244,169,43,.5);background:rgba(244,169,43,.07);border-radius:12px;padding:12px 14px;margin:14px 0;color:#e7e9ec;font-size:13.5px}
+.smw-proto .eta i{color:#f4a92b;font-size:18px}
+.smw-proto .eta b{color:#f4a92b;font-weight:600}
+.smw-proto .shopnote{margin:8px 0 4px 38px;background:#1a1d21;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:11px 13px}
+.smw-proto .shopnote .hh{display:flex;align-items:center;gap:6px;color:#f4a92b;font-size:9.5px;font-weight:600;letter-spacing:.6px;text-transform:uppercase}
+.smw-proto .shopnote p{font-size:12.5px;color:#c4cace;line-height:1.5;margin-top:6px}
+.smw-proto .msgshop{display:flex;align-items:center;justify-content:center;gap:9px;border-top:1px solid rgba(255,255,255,.07);background:#16191d;padding:14px;color:#f0eee9;font-size:14px;font-weight:500;flex-shrink:0;cursor:pointer}
+.smw-proto .msgshop i{color:#f4a92b;font-size:18px}
+
+.smw-proto .stub{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;gap:14px}
+.smw-proto .stubic{width:64px;height:64px;border-radius:18px;background:#1a1d21;border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;color:#f4a92b;font-size:30px}
+.smw-proto .stub h3{font-family:'Oswald';font-weight:600;font-size:18px;color:#f0eee9;letter-spacing:.4px}
+.smw-proto .stub p{font-size:13px;color:#9aa3ab;line-height:1.55;max-width:230px}
+.smw-proto .stubtag{font-size:10px;font-weight:600;letter-spacing:.6px;color:#9aa3ab;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);padding:4px 10px;border-radius:6px;text-transform:uppercase}
+
+.smw-proto .backdrop{position:absolute;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .22s;z-index:40}
+.smw-proto .backdrop.open{opacity:1;pointer-events:auto}
+.smw-proto .sheet{position:absolute;left:0;right:0;bottom:0;background:#191c20;border-top:1px solid rgba(255,255,255,.09);border-radius:20px 20px 0 0;transform:translateY(102%);transition:transform .27s cubic-bezier(.4,0,.2,1);z-index:41;max-height:86%;display:flex;flex-direction:column;padding-bottom:10px}
+.smw-proto .sheet.open{transform:translateY(0)}
+.smw-proto .grab{width:38px;height:4px;border-radius:2px;background:#3a4047;margin:9px auto 2px}
+.smw-proto .sheet-head{display:flex;align-items:center;justify-content:space-between;padding:6px 16px 10px;border-bottom:1px solid rgba(255,255,255,.06)}
+.smw-proto .sheet-title{font-family:'Oswald';font-weight:600;font-size:15px;letter-spacing:.4px;color:#f0eee9}
+.smw-proto .sx{width:30px;height:30px;border-radius:50%;background:#23272d;border:none;color:#aeb4ba;font-size:17px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.smw-proto .sheet-body{overflow-y:auto;padding:6px 16px 6px}
+.smw-proto .sheet-body::-webkit-scrollbar{width:0}
+.smw-proto .jr{display:flex;align-items:center;gap:11px;padding:11px 0;border-top:1px solid rgba(255,255,255,.06);cursor:pointer}
+.smw-proto .jr:first-child{border-top:none}
+.smw-proto .jr:active{background:rgba(255,255,255,.04)}
+.smw-proto .jdot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.smw-proto .jmain{flex:1;min-width:0}
+.smw-proto .jb{font-size:13.5px;font-weight:500;color:#f0eee9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.smw-proto .jv{font-size:12px;color:#9aa3ab;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.smw-proto .jright{text-align:right;flex-shrink:0}
+.smw-proto .jstat{font-size:11.5px;font-weight:500}
+.smw-proto .jt{font-size:11px;color:#7e858c;margin-top:3px}
+.smw-proto .pickrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid rgba(255,255,255,.06);cursor:pointer}
+.smw-proto .pickrow:first-child{border-top:none}
+.smw-proto .pickname{flex:1;font-size:14px;color:#f0eee9;font-weight:500}
+.smw-proto .picksub{font-size:11.5px;color:#9aa3ab;font-weight:400;margin-top:2px}
+.smw-proto .radio{width:22px;height:22px;border-radius:50%;border:2px solid #3a4047;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#15171a;font-size:13px}
+.smw-proto .radio.on{background:#f4a92b;border-color:#f4a92b}
+.smw-proto .picico{width:34px;height:34px;border-radius:9px;background:#23272d;display:flex;align-items:center;justify-content:center;color:#9aa3ab;font-size:17px;flex-shrink:0}
+.smw-proto .picico.am{background:rgba(244,169,43,.13);color:#f4a92b}
+.smw-proto .bigbtn{width:100%;border:none;border-radius:13px;background:#f4a92b;color:#15171a;font-family:'Oswald';font-weight:600;font-size:14px;letter-spacing:.6px;padding:14px;margin-top:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.smw-proto .tagrow{display:flex;align-items:center;gap:10px;border:1px dashed rgba(255,255,255,.16);border-radius:11px;padding:12px 13px;margin-top:12px;color:#9aa3ab;cursor:pointer}
+.smw-proto .tagrow:active{background:rgba(255,255,255,.04)}
+.smw-proto .taggedjob{display:flex;align-items:center;gap:11px;background:#1a1d21;border:1px solid rgba(244,169,43,.32);border-radius:11px;padding:11px 12px;margin-top:12px}
+.smw-proto .tagx{width:28px;height:28px;border-radius:50%;background:#23272d;border:none;color:#aeb4ba;font-size:15px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.smw-proto .taghint{display:flex;align-items:center;gap:7px;font-size:11.5px;color:#6ea8d8;margin:9px 2px 0;line-height:1.4}
+.smw-proto .tagback{display:flex;align-items:center;gap:5px;color:#9aa3ab;font-size:12.5px;font-weight:500;padding:4px 0 8px;cursor:pointer}
+.smw-proto .tagback i{font-size:16px}
+.smw-proto .seenmsgprev{background:#1a1d21;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:11px 13px;margin-bottom:8px}
+.smw-proto .seenmsgprev .pv{font-size:13px;color:#e7e9ec}
+.smw-proto .seenmsgprev .mt{font-family:'Oswald';font-size:9.5px;letter-spacing:.8px;color:#7e858c;margin-top:6px}
+.smw-proto .seenlabel{font-family:'Oswald';font-weight:500;font-size:9.5px;letter-spacing:1.2px;color:#7e858c;margin:13px 0 2px}
+.smw-proto .seenrow{display:flex;align-items:center;gap:11px;padding:9px 0;border-top:1px solid rgba(255,255,255,.06)}
+.smw-proto .seenrow:first-of-type{border-top:none}
+.smw-proto .seenrt{margin-left:auto;display:flex;align-items:center;gap:5px;font-size:12px}
+.smw-proto .composer-sheet{padding:4px 0}
+.smw-proto .cinput{width:100%;background:#15171a;border:1px solid rgba(255,255,255,.13);border-radius:11px;padding:11px 13px;color:#f0eee9;font-size:13.5px;font-family:inherit;outline:none;line-height:1.5;resize:none}
+.smw-proto .cinput:focus{border-color:rgba(244,169,43,.5)}
+.smw-proto .cact{display:flex;gap:9px;margin-top:11px}
+.smw-proto .cbtn{flex:1;padding:12px;border-radius:11px;font-size:13px;font-weight:500;cursor:pointer;border:none;font-family:inherit}
+.smw-proto .cbtn.post{background:#f4a92b;color:#15171a;font-family:'Oswald';font-weight:600;letter-spacing:.5px}
+.smw-proto .cbtn.ghost{background:transparent;color:#9aa3ab;border:1px solid rgba(255,255,255,.12)}
+.smw-proto .vis{display:flex;align-items:center;gap:7px;font-size:12px;color:#6ea8d8;margin:2px 0 10px}
+/* ===== CALLS FEATURE ===== */
+.smw-proto .cf-hd{display:flex;align-items:center;justify-content:space-between;padding:8px 16px 6px;flex-shrink:0}
+.smw-proto .cf-title{font-size:22px;font-weight:500;color:#f0eee9;font-family:'Oswald';letter-spacing:.3px}
+.smw-proto .cf-hdbtns{display:flex;gap:8px}
+.smw-proto .cf-hb{width:40px;height:40px;border-radius:11px;background:#1a1d21;border:1px solid rgba(255,255,255,.1);color:#cdd2d7;display:flex;align-items:center;justify-content:center;font-size:19px;cursor:pointer}
+.smw-proto .cf-hb.am{background:rgba(244,169,43,.14);border-color:rgba(244,169,43,.3);color:#f4a92b}
+.smw-proto .cf-searchwrap{position:relative;margin:4px 14px 10px;flex-shrink:0}
+.smw-proto .cf-searchwrap i{position:absolute;left:12px;top:11px;color:#6b727a;font-size:16px}
+.smw-proto .cf-search{width:100%;background:#1a1d21;border:1px solid rgba(255,255,255,.1);border-radius:11px;padding:10px 13px 10px 36px;color:#f0eee9;font-size:13px;font-family:inherit;outline:none}
+.smw-proto .cf-search:focus{border-color:rgba(244,169,43,.5)}
+.smw-proto .cf-filters{display:flex;gap:8px;padding:0 14px 8px;flex-shrink:0}
+.smw-proto .cf-fchip{padding:6px 13px;border-radius:18px;border:1px solid rgba(255,255,255,.12);background:#1a1d21;color:#9aa3ab;font-size:12px;cursor:pointer;white-space:nowrap}
+.smw-proto .cf-fchip.on{background:rgba(244,169,43,.15);border-color:rgba(244,169,43,.5);color:#f4b657;font-weight:500}
+.smw-proto .cf-crow{display:flex;gap:12px;padding:12px 2px;border-top:1px solid rgba(255,255,255,.06);cursor:pointer}
+.smw-proto .cf-crow:first-child{border-top:none}
+.smw-proto .cf-crow:active{background:rgba(255,255,255,.03)}
+.smw-proto .cf-cav{width:42px;height:42px;border-radius:50%;background:#23272d;border:1.5px solid #3a4047;display:flex;align-items:center;justify-content:center;font-family:'Oswald';font-weight:600;font-size:13px;color:#e7e9ec;position:relative;flex-shrink:0}
+.smw-proto .cf-cav .qm{font-size:18px;color:#7e858c}
+.smw-proto .cf-dirb{position:absolute;bottom:-2px;right:-2px;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;border:2px solid #15171a}
+.smw-proto .cf-dirb.in{background:#234127;color:#8fd07e}
+.smw-proto .cf-dirb.out{background:#1c3346;color:#8fbce4}
+.smw-proto .cf-dirb.missed{background:#42201d;color:#e89089}
+.smw-proto .cf-cmain{flex:1;min-width:0}
+.smw-proto .cf-r1{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.smw-proto .cf-nm{font-size:14.5px;font-weight:500;color:#f0eee9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.smw-proto .cf-nm.miss{color:#e89089}
+.smw-proto .cf-tm{font-size:11px;color:#7e858c;flex-shrink:0}
+.smw-proto .cf-sum{font-size:12.5px;color:#9aa3ab;line-height:1.4;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.smw-proto .cf-r3{display:flex;align-items:center;gap:6px;margin-top:7px;flex-wrap:wrap}
+.smw-proto .cf-dur{font-size:11px;color:#7e858c}
+.smw-proto .cf-bdg{font-size:9.5px;font-weight:600;letter-spacing:.2px;padding:2px 7px;border-radius:5px;display:inline-flex;align-items:center;gap:3px}
+.smw-proto .cf-bdg i{font-size:11px}
+.smw-proto .cf-bdg.job{background:rgba(244,169,43,.15);color:#f4b657}
+.smw-proto .cf-bdg.hl{background:rgba(244,169,43,.09);color:#c9962f}
+.smw-proto .cf-bdg.vm{background:rgba(110,168,216,.14);color:#8fbce4}
+.smw-proto .cf-bdg.new{background:rgba(123,191,106,.14);color:#8fd07e}
+.smw-proto .cf-rplay{width:34px;height:34px;border-radius:50%;background:#1f242a;border:1px solid rgba(255,255,255,.08);color:#cdd2d7;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;align-self:center;cursor:pointer}
+.smw-proto .cf-nores{text-align:center;color:#7e858c;font-size:13px;padding:40px 20px}
+.smw-proto .cf-inctop{text-align:center;padding:18px 16px 0;flex-shrink:0}
+.smw-proto .cf-inclabel{font-family:'Oswald';font-weight:500;font-size:11px;letter-spacing:2px;color:#9aa3ab}
+.smw-proto .cf-increc{font-size:10.5px;color:#7e858c;margin-top:6px}
+.smw-proto .cf-inccenter{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:0 16px}
+.smw-proto .cf-ringwrap{position:relative;width:120px;height:120px;display:flex;align-items:center;justify-content:center;margin-bottom:6px}
+.smw-proto .cf-ring{position:absolute;width:96px;height:96px;border-radius:50%;border:2px solid rgba(123,191,106,.5);animation:cfring 2s ease-out infinite}
+.smw-proto .cf-ring.r2{animation-delay:1s}
+.smw-proto .cf-incav{width:96px;height:96px;border-radius:50%;background:#23272d;border:2px solid #3a4047;display:flex;align-items:center;justify-content:center;font-family:'Oswald';font-weight:600;font-size:32px;color:#e7e9ec;position:relative;z-index:1}
+.smw-proto .cf-incname{font-size:24px;font-weight:500;color:#f0eee9}
+.smw-proto .cf-incbiz{font-size:13.5px;color:#9aa3ab}
+.smw-proto .cf-incactions{flex-shrink:0;padding:0 28px 26px}
+.smw-proto .cf-quickrow{display:flex;justify-content:center;gap:26px;margin-bottom:22px}
+.smw-proto .cf-quick{display:flex;flex-direction:column;align-items:center;gap:5px;color:#9aa3ab;font-size:11px;cursor:pointer}
+.smw-proto .cf-qb{width:42px;height:42px;border-radius:50%;background:#1f242a;border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-size:18px;color:#cdd2d7;position:relative}
+.smw-proto .cf-qbadge{position:absolute;top:-4px;right:-5px;min-width:19px;height:19px;padding:0 4px;border-radius:10px;background:#15171a;border:1.5px solid #f4a92b;color:#f4a92b;font-family:'Oswald';font-weight:600;font-size:11px;display:flex;align-items:center;justify-content:center}
+.smw-proto .cf-bigactions{display:flex;justify-content:space-between;align-items:flex-start}
+.smw-proto .cf-callact{display:flex;flex-direction:column;align-items:center;gap:9px;cursor:pointer}
+.smw-proto .cf-actbtn{width:68px;height:68px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px}
+.smw-proto .cf-actbtn.dec{background:#e0736a;color:#2a100d}
+.smw-proto .cf-actbtn.acc{background:#7bbf6a;color:#0f2009}
+.smw-proto .cf-actl{font-size:12.5px;color:#c9cfd5}
+.smw-proto .cf-chead{background:#101316;padding:11px 16px 13px;display:flex;flex-direction:column;align-items:center;flex-shrink:0;border-bottom:1px solid rgba(255,255,255,.06)}
+.smw-proto .cf-recrow{display:inline-flex;align-items:center;gap:7px;background:rgba(224,115,106,.13);border:1px solid rgba(224,115,106,.3);padding:4px 11px;border-radius:20px;color:#e89089;font-family:'Oswald';font-weight:600;font-size:11px;letter-spacing:1px}
+.smw-proto .cf-recdot{width:8px;height:8px;border-radius:50%;background:#e0736a;animation:cfpulse 1.6s ease-in-out infinite}
+.smw-proto .cf-recnote{font-size:10.5px;color:#7e858c;margin-top:6px}
+.smw-proto .cf-cav2{width:48px;height:48px;border-radius:50%;background:#23272d;border:2px solid #3a4047;display:flex;align-items:center;justify-content:center;font-family:'Oswald';font-weight:600;font-size:17px;color:#e7e9ec;margin-top:10px}
+.smw-proto .cf-cname{font-size:18px;font-weight:500;color:#f0eee9;margin-top:8px}
+.smw-proto .cf-cbiz{font-size:12.5px;color:#9aa3ab;margin-top:2px}
+.smw-proto .cf-cctx{display:inline-flex;align-items:center;gap:6px;margin-top:9px;background:rgba(244,169,43,.12);border:1px solid rgba(244,169,43,.28);color:#f4b657;font-size:11.5px;font-weight:500;padding:4px 10px;border-radius:8px;cursor:pointer}
+.smw-proto .cf-cctx i{font-size:13px}
+.smw-proto .cf-tsection{flex:1;display:flex;flex-direction:column;position:relative;min-height:0}
+.smw-proto .cf-tlabel{display:flex;align-items:center;justify-content:space-between;padding:11px 16px 5px;flex-shrink:0;cursor:pointer}
+.smw-proto .cf-tlabel-l{display:flex;align-items:center;gap:8px}
+.smw-proto .cf-tchev{color:#7e858c;font-size:16px;transition:transform .2s}
+.smw-proto .cf-live{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;color:#8fd07e;font-weight:500}
+.smw-proto .cf-livedot{width:7px;height:7px;border-radius:50%;background:#7bbf6a;animation:cfpulse 1.4s ease-in-out infinite}
+.smw-proto .cf-transcript{flex:1;overflow-y:auto;padding:4px 16px 10px;min-height:0}
+.smw-proto .cf-transcript::-webkit-scrollbar{width:0}
+.smw-proto .cf-tline{margin:11px 0}
+.smw-proto .cf-who{font-family:'Oswald';font-weight:600;font-size:10px;letter-spacing:.8px;text-transform:uppercase;margin-bottom:4px;display:flex;align-items:center;justify-content:space-between}
+.smw-proto .cf-who.you{color:#f4b657}.smw-proto .cf-who.them{color:#8fbce4}
+.smw-proto .cf-who .tt{color:#6b727a;font-family:'Barlow';font-weight:400;letter-spacing:0;font-size:10.5px}
+.smw-proto .cf-ttext{font-size:13.5px;line-height:1.5;color:#dfe3e7}
+.smw-proto .cf-tline.hl{background:rgba(244,169,43,.1);border-left:2px solid #f4a92b;border-radius:0 8px 8px 0;padding:8px 11px;transition:background .3s}
+.smw-proto .cf-tline.flash{background:rgba(244,169,43,.32)}
+.smw-proto .cf-hltag{display:inline-flex;align-items:center;gap:4px;margin-top:6px;color:#f4b657;font-size:9.5px;font-weight:600;letter-spacing:.5px}
+.smw-proto .cf-hltag i{font-size:11px}
+.smw-proto .cf-tline.livehl{outline:1.5px dashed rgba(244,169,43,.6);outline-offset:3px;border-radius:6px}
+.smw-proto .cf-listening{display:flex;align-items:center;gap:8px;color:#7e858c;font-size:12px;font-style:italic;margin:12px 2px 4px}
+.smw-proto .cf-ldots{display:inline-flex;gap:3px}
+.smw-proto .cf-ldots span{width:5px;height:5px;border-radius:50%;background:#5f666d;animation:cfbounce 1.2s infinite}
+.smw-proto .cf-ldots span:nth-child(2){animation-delay:.2s}.smw-proto .cf-ldots span:nth-child(3){animation-delay:.4s}
+.smw-proto .cf-tcollapsed{display:none;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#7e858c;text-align:center;padding:20px}
+.smw-proto .cf-tcollapsed i{font-size:26px;color:#5f666d}
+.smw-proto .cf-tcollapsed .t1{font-size:13px;color:#aeb4ba}
+.smw-proto .cf-tcollapsed .t2{font-size:11.5px;color:#7e858c}
+.smw-proto .cf-tsection.collapsed .cf-transcript{display:none}
+.smw-proto .cf-tsection.collapsed .cf-tcollapsed{display:flex}
+.smw-proto .cf-tsection.collapsed .cf-tchev{transform:rotate(-90deg)}
+.smw-proto .cf-controls{flex-shrink:0;padding:10px 16px 16px;background:#101316;border-top:1px solid rgba(255,255,255,.06)}
+.smw-proto .cf-hlbar{width:100%;display:flex;align-items:center;justify-content:center;gap:9px;border:1.5px solid rgba(244,169,43,.5);background:rgba(244,169,43,.08);color:#f4b657;border-radius:13px;padding:12px;font-size:14px;font-weight:500;cursor:pointer}
+.smw-proto .cf-hlbar i{font-size:19px}
+.smw-proto .cf-hlbar .sub{font-size:10.5px;color:#9c7a3a;font-weight:400}
+.smw-proto .cf-hlbar.on{background:#f4a92b;border-color:#f4a92b;color:#15171a}
+.smw-proto .cf-hlbar.on .sub{color:#5a3f08}
+.smw-proto .cf-ctrlrow{display:flex;justify-content:space-around;margin:13px 0 12px}
+.smw-proto .cf-ctrl{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer}
+.smw-proto .cf-callbtn{width:54px;height:54px;border-radius:50%;background:#1f242a;border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;color:#e7e9ec;font-size:22px}
+.smw-proto .cf-callbtn.on{background:#f0eee9;color:#15171a;border-color:#f0eee9}
+.smw-proto .cf-clbl{font-size:11px;color:#9aa3ab}
+.smw-proto .cf-endcall{width:100%;display:flex;align-items:center;justify-content:center;gap:9px;background:#e0736a;color:#2a100d;border-radius:14px;padding:14px;font-family:'Oswald';font-weight:600;font-size:15px;letter-spacing:.6px;cursor:pointer}
+.smw-proto .cf-endcall i{font-size:20px}
+.smw-proto .cf-cdav{width:46px;height:46px;border-radius:50%;background:#23272d;border:1.5px solid #3a4047;display:flex;align-items:center;justify-content:center;font-family:'Oswald';font-weight:600;font-size:16px;color:#e7e9ec;flex-shrink:0}
+.smw-proto .cf-hcrow{display:flex;align-items:center;gap:12px}
+.smw-proto .cf-hcname{font-size:16px;font-weight:500;color:#f0eee9}
+.smw-proto .cf-hcbiz{font-size:12.5px;color:#9aa3ab;margin-top:1px}
+.smw-proto .cf-hcmeta{display:flex;align-items:center;gap:8px;margin-top:11px;flex-wrap:wrap}
+.smw-proto .cf-dir{display:inline-flex;align-items:center;gap:5px;background:rgba(110,168,216,.14);color:#8fbce4;font-size:11px;font-weight:500;padding:3px 9px;border-radius:7px}
+.smw-proto .cf-dir i{font-size:13px}
+.smw-proto .cf-metatxt{font-size:12px;color:#9aa3ab}
+.smw-proto .cf-cdcard{background:#1a1d21;border:1px solid rgba(255,255,255,.07);border-radius:15px;padding:14px;margin-bottom:14px}
+.smw-proto .cf-sumtext{font-size:13.5px;line-height:1.55;color:#d7dbdf}
+.smw-proto .cf-aitem{display:flex;gap:8px;align-items:flex-start;margin-top:9px;font-size:12.5px;color:#aeb4ba;line-height:1.4}
+.smw-proto .cf-aitem .d{width:5px;height:5px;border-radius:50%;background:#f4a92b;margin-top:6px;flex-shrink:0}
+.smw-proto .cf-recnote2{display:flex;align-items:center;gap:6px;font-size:11px;color:#7e858c;margin-top:10px}
+.smw-proto .cf-recnote2 i{font-size:13px;color:#7bbf6a}
+.smw-proto .cf-player{display:flex;align-items:center;gap:12px}
+.smw-proto .cf-play{width:46px;height:46px;border-radius:50%;background:#f4a92b;color:#15171a;display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;flex-shrink:0}
+.smw-proto .cf-wavewrap{flex:1;min-width:0}
+.smw-proto .cf-wave{display:flex;align-items:center;gap:2px;height:38px;cursor:pointer}
+.smw-proto .cf-wb{flex:1;border-radius:1px;background:#3a4047;min-width:0}
+.smw-proto .cf-wtimes{display:flex;justify-content:space-between;margin-top:6px;font-size:10.5px;color:#7e858c}
+.smw-proto .cf-marklbl{display:flex;align-items:center;gap:5px;font-size:10px;color:#9c7a3a;margin-top:8px}
+.smw-proto .cf-marklbl i{font-size:12px;color:#f4a92b}
+.smw-proto .cf-hlitem{display:flex;align-items:center;gap:11px;background:#1a1d21;border:1px solid rgba(244,169,43,.22);border-radius:12px;padding:11px 12px;margin-bottom:9px;cursor:pointer}
+.smw-proto .cf-hlplay{width:34px;height:34px;border-radius:50%;background:rgba(244,169,43,.14);color:#f4a92b;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.smw-proto .cf-hlq{flex:1;min-width:0}
+.smw-proto .cf-hlqt{font-size:13px;color:#e7e9ec;line-height:1.4}
+.smw-proto .cf-hlqm{font-size:10.5px;color:#7e858c;margin-top:3px}
+.smw-proto .cf-foot{flex-shrink:0;background:#101316;border-top:1px solid rgba(255,255,255,.07);padding:12px 14px 14px}
+.smw-proto .cf-footbtns{display:flex;gap:10px}
+.smw-proto .cf-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;border-radius:12px;padding:13px;font-family:'Oswald';font-weight:600;font-size:13px;letter-spacing:.4px;cursor:pointer}
+.smw-proto .cf-btn i{font-size:17px}
+.smw-proto .cf-btn.attach{background:#1f242a;border:1px solid rgba(255,255,255,.14);color:#e7e9ec}
+.smw-proto .cf-btn.create{background:#f4a92b;color:#15171a}
+.smw-proto .cf-slbl{font-family:'Oswald';font-weight:500;font-size:9.5px;letter-spacing:1.2px;color:#7e858c;margin:14px 0 2px}
+.smw-proto .cf-jrow{display:flex;align-items:center;gap:11px;padding:11px 0;border-top:1px solid rgba(255,255,255,.06);cursor:pointer}
+.smw-proto .cf-jrow:first-child{border-top:none}
+.smw-proto .cf-jrow.sugg{background:rgba(123,191,106,.06);border:1px solid rgba(123,191,106,.25);border-radius:11px;padding:11px;margin-top:2px}
+.smw-proto .cf-jic{width:34px;height:34px;border-radius:9px;background:#23272d;display:flex;align-items:center;justify-content:center;color:#9aa3ab;font-size:16px;flex-shrink:0}
+.smw-proto .cf-jrow.sugg .cf-jic{background:rgba(123,191,106,.14);color:#7bbf6a}
+.smw-proto .cf-jmn{flex:1;min-width:0}
+.smw-proto .cf-jwo{font-family:'Oswald';font-weight:500;font-size:10.5px;letter-spacing:.6px;color:#9aa3ab;display:flex;gap:7px;align-items:center}
+.smw-proto .cf-jbiz{font-size:13.5px;font-weight:500;color:#f0eee9;margin-top:2px}
+.smw-proto .cf-jveh{font-size:11.5px;color:#9aa3ab;margin-top:1px}
+.smw-proto .cf-matchtag{font-size:9px;font-weight:600;letter-spacing:.3px;color:#8fd07e;background:rgba(123,191,106,.16);padding:2px 6px;border-radius:5px}
+.smw-proto .nj-banner{display:flex;align-items:center;gap:9px;background:rgba(244,169,43,.1);border:1px solid rgba(244,169,43,.25);border-radius:11px;padding:10px 12px;margin-bottom:18px}
+.smw-proto .nj-banner i{font-size:16px;color:#f4a92b;flex-shrink:0}
+.smw-proto .nj-banner .bt{font-size:12px;color:#e7d3a8;line-height:1.4}
+.smw-proto .nj-sec{font-family:'Oswald';font-weight:500;font-size:10px;letter-spacing:1.5px;color:#7e858c;margin:0 2px 8px}
+.smw-proto .nj-card{background:#1a1d21;border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:14px;margin-bottom:18px}
+.smw-proto .nj-custrow{display:flex;align-items:center;gap:11px;cursor:pointer}
+.smw-proto .nj-custav{width:40px;height:40px;border-radius:50%;background:#23272d;border:1.5px solid #3a4047;display:flex;align-items:center;justify-content:center;font-family:'Oswald';font-weight:600;font-size:14px;color:#e7e9ec;flex-shrink:0}
+.smw-proto .nj-custm{flex:1;min-width:0}
+.smw-proto .nj-custn{font-size:15px;font-weight:500;color:#f0eee9}
+.smw-proto .nj-custs{font-size:11.5px;color:#9aa3ab;margin-top:1px}
+.smw-proto .nj-matched{font-size:9px;font-weight:600;letter-spacing:.3px;color:#8fd07e;background:rgba(123,191,106,.16);padding:2px 7px;border-radius:5px;flex-shrink:0}
+.smw-proto .nj-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:15px 13px}
+.smw-proto .nj-cell{min-width:0}
+.smw-proto .nj-clr{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;gap:6px}
+.smw-proto .nj-cln{font-family:'Oswald';font-weight:500;font-size:9px;letter-spacing:1.1px;color:#7e858c}
+.smw-proto .nj-pv{font-size:13px;cursor:pointer;flex-shrink:0}
+.smw-proto .nj-pv.call{color:#6ea8d8}.smw-proto .nj-pv.warn{color:#f4a92b}.smw-proto .nj-pv.bulb{color:#f4a92b}
+.smw-proto .nj-input{width:100%;height:42px;background:#15171a;border:1px solid rgba(255,255,255,.11);border-radius:10px;padding:0 12px;color:#f0eee9;font-size:13.5px;font-family:inherit;outline:none}
+.smw-proto textarea.nj-input{height:auto;padding:11px 12px;line-height:1.5;resize:none}
+.smw-proto .nj-input:focus{border-color:rgba(244,169,43,.5)}
+.smw-proto .nj-self{position:relative;height:42px;background:#15171a;border:1px solid rgba(255,255,255,.11);border-radius:10px;padding:0 11px;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+.smw-proto .nj-self .val{display:flex;align-items:center;gap:7px;font-size:13.5px;color:#f0eee9;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.smw-proto .nj-udot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.smw-proto .nj-self .cvic{color:#7e858c;font-size:16px;flex-shrink:0}
+.smw-proto .nj-menu{position:absolute;top:calc(100% + 5px);left:0;right:0;background:#23272d;border:1px solid rgba(255,255,255,.13);border-radius:10px;padding:4px;z-index:15;display:none;box-shadow:0 10px 24px rgba(0,0,0,.5)}
+.smw-proto .nj-self.open .nj-menu{display:block}
+.smw-proto .nj-opt{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:7px;font-size:13px;color:#c9cfd5;cursor:pointer}
+.smw-proto .nj-opt.on{background:rgba(244,169,43,.14);color:#f4b657}
+.smw-proto .nj-opt.add{border-top:1px solid rgba(255,255,255,.09);margin-top:4px;padding-top:11px;color:#f4b657;font-weight:500}
+.smw-proto .nj-opt.add i{font-size:16px}
+.smw-proto .nj-techs{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.smw-proto .nj-tc{display:flex;align-items:center;gap:8px;padding:6px 13px 6px 6px;border-radius:22px;border:1px solid rgba(255,255,255,.12);background:#15171a;color:#c9cfd5;font-size:12.5px;cursor:pointer}
+.smw-proto .nj-tc .ta{width:26px;height:26px;border-radius:50%;background:#23272d;display:flex;align-items:center;justify-content:center;font-family:'Oswald';font-weight:600;font-size:10px;color:#cdd2d7}
+.smw-proto .nj-tc.sel{background:rgba(244,169,43,.15);border-color:rgba(244,169,43,.55);color:#f4b657}
+.smw-proto .nj-tc.sel .ta{background:#f4a92b;color:#15171a}
+.smw-proto .nj-suggnote{display:flex;align-items:center;gap:6px;font-size:11px;color:#8fd07e;margin-bottom:10px}
+.smw-proto .nj-suggnote i{font-size:13px}
+.smw-proto .nj-foot{flex-shrink:0;background:#101316;border-top:1px solid rgba(255,255,255,.07);padding:12px 14px 14px}
+.smw-proto .nj-submit{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;background:#f4a92b;color:#15171a;border-radius:13px;padding:14px;font-family:'Oswald';font-weight:600;font-size:14px;letter-spacing:.4px;cursor:pointer}
+.smw-proto .nj-submit i{font-size:18px}
+.smw-proto .nj-success{position:absolute;inset:0;background:#15171a;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;z-index:30}
+.smw-proto .nj-success.on{display:flex}
+.smw-proto .nj-scheck{width:74px;height:74px;border-radius:50%;background:rgba(123,191,106,.15);border:1px solid rgba(123,191,106,.4);display:flex;align-items:center;justify-content:center;font-size:38px;color:#7bbf6a;margin-bottom:16px}
+.smw-proto .nj-stitle{font-family:'Oswald';font-weight:600;font-size:20px;color:#f0eee9;letter-spacing:.3px}
+.smw-proto .nj-swo{font-family:'Oswald';font-size:12px;letter-spacing:1px;color:#9aa3ab;margin-top:4px}
+.smw-proto .nj-scard{width:100%;background:#1a1d21;border:1px solid rgba(255,255,255,.08);border-radius:13px;padding:13px 15px;margin-top:18px;text-align:left}
+.smw-proto .nj-sline{display:flex;align-items:flex-start;gap:9px;font-size:12.5px;color:#c9cfd5;padding:5px 0;line-height:1.4}
+.smw-proto .nj-sline i{font-size:15px;color:#7bbf6a;flex-shrink:0;margin-top:1px}
+.smw-proto .nj-sbtns{display:flex;gap:10px;margin-top:20px;width:100%}
+.smw-proto .nj-sbtn{flex:1;border-radius:11px;padding:12px;font-size:13px;font-weight:500;cursor:pointer;text-align:center}
+.smw-proto .nj-sbtn.p{background:#f4a92b;color:#15171a;font-family:'Oswald';font-weight:600;letter-spacing:.4px}
+.smw-proto .nj-sbtn.g{background:transparent;border:1px solid rgba(255,255,255,.14);color:#c9cfd5}
+.smw-proto .cf-toast{position:absolute;bottom:84px;left:50%;transform:translateX(-50%) translateY(12px);background:#23272d;border:1px solid rgba(255,255,255,.14);color:#f0eee9;font-size:12.5px;padding:9px 14px;border-radius:10px;display:flex;align-items:center;gap:8px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:50;max-width:80%;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.smw-proto .cf-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.smw-proto .cf-toast i{font-size:15px;color:#f4b657;flex-shrink:0}
+@keyframes cfpulse{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes cfbounce{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-4px);opacity:1}}
+@keyframes cfring{0%{transform:scale(1);opacity:.6}100%{transform:scale(1.55);opacity:0}}
+.smw-proto .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="smw-proto">
+<h2 class="sr-only">SMW Command Center clickable prototype</h2>
+<div class="phone">
+  <div class="sb"><span>7:42</span><span class="r"><i class="ti ti-antenna-bars-5"></i><i class="ti ti-wifi"></i><i class="ti ti-battery-3"></i></span></div>
+
+  <div class="vp">
+    <!-- DASHBOARD TAB -->
+    <div class="tab active" id="tab-dash">
+      <div class="banner">
+        <div class="brandrow">
+          <div class="brand">
+            <svg viewBox="0 0 56 84" width="25" height="37" aria-hidden="true"><rect x="8" y="6" width="40" height="72" rx="8" fill="none" stroke="#f4a92b" stroke-width="3"/><rect x="13" y="14" width="30" height="15" rx="4" fill="#f4a92b"/><line x1="28" y1="29" x2="28" y2="52" stroke="#f4a92b" stroke-width="7" stroke-linecap="round"/><circle cx="28" cy="60" r="10" fill="none" stroke="#f4a92b" stroke-width="3.5"/><circle cx="28" cy="60" r="3.2" fill="#f4a92b"/></svg>
+            <div class="wm"><span class="s">SCHMIDT</span><span class="m">MACHINE WORKS</span></div>
+          </div>
+          <div class="ab-r"><div class="iconbtn"><i class="ti ti-bell"></i><span class="ndot"></span></div><div class="me">MS</div></div>
+        </div>
+        <div class="greetrow"><div class="greet">Good morning, <b>Marc</b></div><div class="date">SATURDAY · JUNE 13</div></div>
+      </div>
+      <div class="scroll pad">
+        <div class="statgrid">
+          <div class="stat" data-go="sheet:active"><i class="ti ti-arrow-up-right go"></i><div class="n">7</div><div class="l">Active jobs</div></div>
+          <div class="stat" data-go="sheet:due"><i class="ti ti-arrow-up-right go"></i><div class="n">3</div><div class="l">Due today</div></div>
+          <div class="stat" data-go="sheet:parts"><i class="ti ti-arrow-up-right go"></i><div class="n amber">2</div><div class="l">Awaiting parts</div></div>
+          <div class="stat" data-go="sheet:onsite"><i class="ti ti-arrow-up-right go"></i><div class="n blue">1</div><div class="l">On-site now</div></div>
+        </div>
+        <div class="sec"><span class="eyebrow">ON SHIFT</span><span class="chip green">4</span></div>
+        <div class="card">
+          <div class="row tap" data-go="job:wheeler"><div class="av on">LM<span class="pres on"></span></div><div class="main"><div class="l1"><span class="nm">Luis Mendez</span><span class="pill site"><span class="pd" style="background:#6ea8d8"></span>On-site</span></div><div class="l2"><span class="job"><b>Wheeler Drilling</b> · CAT 3512</span><span class="time">2h 15m</span></div></div></div>
+          <div class="row tap" data-go="job:sanjuan"><div class="av on">RG<span class="pres on"></span></div><div class="main"><div class="l1"><span class="nm">Ray Garza</span><span class="pill bay">Bay 2</span></div><div class="l2"><span class="job"><b>San Juan Transit</b> · Cummins ISX</span><span class="time">1h 40m</span></div></div></div>
+          <div class="row tap" data-go="job:mesa"><div class="av on">DO<span class="pres on"></span></div><div class="main"><div class="l1"><span class="nm">Dana Ortiz</span><span class="pill bay">Bay 1</span></div><div class="l2"><span class="job"><b>Mesa Haul</b> · Detroit DD15</span><span class="time">45m</span></div></div></div>
+          <div class="row"><div class="av idle">TK<span class="pres idle"></span></div><div class="main"><div class="l1"><span class="nm">Theo Krause</span><span class="pill idle">Idle</span></div><div class="l2"><span class="job">Available · Shop</span><span class="time">20m</span></div></div></div>
+          <div class="more" data-go="sheet:roster"><i class="ti ti-users"></i>View full roster · 6</div>
+        </div>
+        <div class="sec"><span class="eyebrow">NEEDS ATTENTION</span><span class="chip red">6</span></div>
+        <div class="card">
+          <div class="row tap" data-go="job:mesa"><div class="ai red"><i class="ti ti-alert-triangle"></i></div><div class="main"><div class="at">Turbo ETA missed</div><div class="as">Mesa Haul · DD15 · 2 days late</div></div><i class="ti ti-chevron-right chev"></i></div>
+          <div class="row tap" data-go="job:wheeler"><div class="ai amber"><i class="ti ti-file-invoice"></i></div><div class="main"><div class="at">Estimate needs approval</div><div class="as">Wheeler Drilling · $8,420</div></div><i class="ti ti-chevron-right chev"></i></div>
+          <div class="row tap" data-go="job:newreq"><div class="ai blue"><i class="ti ti-inbox"></i></div><div class="main"><div class="at">New job request</div><div class="as">Four Corners Ready-Mix · 11m ago</div></div><i class="ti ti-chevron-right chev"></i></div>
+          <div class="row tap" data-go="job:aztec"><div class="ai amber"><i class="ti ti-package"></i></div><div class="main"><div class="at">Injectors backordered</div><div class="as">Aztec Well Service · ETA Jun 16</div></div><i class="ti ti-chevron-right chev"></i></div>
+          <div class="more" data-go="sheet:attn"><i class="ti ti-dots"></i>See all 6</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SERVICE TAB -->
+    <div class="tab" id="tab-service">
+      <div class="dbar" style="padding-left:16px"><div class="htitleblk"><div class="htitle">Service</div><div class="hsub">7 active jobs</div></div><button class="info"><i class="ti ti-filter"></i></button></div>
+      <div class="scroll pad" id="serviceList"></div>
+    </div>
+
+    <!-- MESSAGES TAB -->
+    <div class="tab" id="tab-messages">
+      <div class="dbar" style="padding-left:16px"><div class="htitleblk"><div class="htitle">Chat</div><div class="hsub" style="font-family:'Oswald';letter-spacing:1px;font-size:10px">INTERNAL — CREW ONLY</div></div><button class="info" data-go="sheet:newchat" style="color:#f4a92b"><i class="ti ti-edit"></i></button></div>
+      <div class="scroll" id="inboxList"></div>
+    </div>
+
+    <!-- CALLS TAB -->
+    <div class="tab" id="tab-calls">
+      <div class="cf-hd"><span class="cf-title">Calls</span><div class="cf-hdbtns"><div class="cf-hb" data-action="cl-incoming" aria-label="Simulate incoming"><i class="ti ti-phone-incoming"></i></div><div class="cf-hb am" data-action="cl-dial" aria-label="New call"><i class="ti ti-phone-plus"></i></div></div></div>
+      <div class="cf-searchwrap"><i class="ti ti-search"></i><input class="cf-search" id="clSearch" placeholder="Search calls &amp; transcripts…"></div>
+      <div class="cf-filters"><div class="cf-fchip on" data-action="cl-filter" data-f="all">All</div><div class="cf-fchip" data-action="cl-filter" data-f="missed">Missed</div><div class="cf-fchip" data-action="cl-filter" data-f="jobs">Made a job</div></div>
+      <div class="scroll" id="callList" style="padding:0 14px 10px"></div>
+    </div>
+
+    <!-- DRILL-IN: SERVICE DETAILS -->
+    <div class="screen" id="sc-details">
+      <div class="dbar"><button class="bk" data-go="back"><i class="ti ti-chevron-left"></i></button><div class="htitleblk"><div class="htitle">Service details</div></div><button class="info"><i class="ti ti-dots-vertical"></i></button></div>
+      <div class="scroll pad">
+        <span class="wono"><i class="ti ti-clipboard-text" style="font-size:13px"></i><span id="dNum">WO-1042</span></span>
+        <div class="dgrid">
+          <div class="cell biz"><div class="cl">BUSINESS</div><div class="cv" id="dBiz">—</div></div>
+          <div class="cell"><div class="cl">URGENCY</div><span class="upill" id="dUrg">—</span></div>
+          <div class="cell"><div class="cl">VEHICLE</div><div class="cv" id="dVeh">—</div></div>
+          <div class="cell"><div class="cl">LOCATION</div><div class="cv" id="dLoc">—</div></div>
+          <div class="cell"><div class="cl">STATUS</div><span class="upill" id="dStatus">—</span></div>
+          <div class="cell"><div class="cl">TECH</div><div class="cv" id="dTech">—</div></div>
+        </div>
+        <div class="descwrap"><div class="dl">DESCRIPTION</div><div class="desc clamp" id="dDesc">—</div><button class="descmore" id="dMore"><span>Show more</span><i class="ti ti-chevron-down"></i></button></div>
+        <div class="dl">STATUS HISTORY</div>
+        <div class="hist"><div id="dHist"></div><div class="addst" data-action="add-open"><i class="ti ti-plus"></i>Add status update</div></div>
+        <div class="actions">
+          <div class="act prim" data-go="screen:timeline"><i class="ti ti-timeline-event"></i>Timeline</div>
+          <div class="act prim" data-go="screen:perjob"><i class="ti ti-message-2"></i>Messages</div>
+          <div class="act sec"><i class="ti ti-file-text"></i>Estimate</div>
+          <div class="act sec"><i class="ti ti-file-invoice"></i>Invoice</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DRILL-IN: TIMELINE -->
+    <div class="screen" id="sc-timeline">
+      <div class="dbar"><button class="bk" data-go="back"><i class="ti ti-chevron-left"></i></button><div class="htitleblk"><div class="heyebrow" id="tlBiz">WHEELER DRILLING</div><div class="htitle">Timeline</div></div><button class="barbtn" id="tlEditBtn" data-action="tl-edit"><i class="ti ti-pencil"></i>Edit</button></div>
+      <div class="seg" style="margin-top:10px"><button class="segbtn active" data-action="tl-view" data-v="internal"><i class="ti ti-tools"></i>Internal</button><button class="segbtn" data-action="tl-view" data-v="customer"><i class="ti ti-eye"></i>Customer view</button></div>
+      <div class="scroll pad" id="tlInternal">
+        <div class="sec"><span class="eyebrow">PROCESS · 6 STEPS</span></div>
+        <div id="tlSteps"></div>
+        <div class="addstep" data-action="add-step"><i class="ti ti-plus"></i>Add step</div>
+        <div class="cnote"><i class="ti ti-eye"></i>The customer sees this as a live tracker.</div>
+      </div>
+      <div class="scroll hideme" id="tlCustomer" style="padding:0">
+        <div class="custhd"><svg viewBox="0 0 56 84" width="20" height="30" aria-hidden="true"><rect x="8" y="6" width="40" height="72" rx="8" fill="none" stroke="#f4a92b" stroke-width="3"/><rect x="13" y="14" width="30" height="15" rx="4" fill="#f4a92b"/><line x1="28" y1="29" x2="28" y2="52" stroke="#f4a92b" stroke-width="7" stroke-linecap="round"/><circle cx="28" cy="60" r="10" fill="none" stroke="#f4a92b" stroke-width="3.5"/><circle cx="28" cy="60" r="3.2" fill="#f4a92b"/></svg><div class="wm"><span class="s" style="font-size:15px">Schmidt</span><span class="m">MACHINE WORKS</span></div></div>
+        <div class="pad">
+          <div class="custbody">Your CAT 3512 genset</div>
+          <div class="custsub">We've got it — here's where things stand.</div>
+          <div class="eta"><i class="ti ti-calendar"></i>Estimated ready: <b>Fri, Jun 19</b></div>
+          <div id="tlCustSteps"></div>
+        </div>
+      </div>
+      <div class="msgshop hideme" id="tlCustFoot" data-go="screen:perjob"><i class="ti ti-message"></i>Message the shop</div>
+    </div>
+
+    <!-- DRILL-IN: PER-JOB MESSAGES -->
+    <div class="screen" id="sc-perjob">
+      <div class="dbar"><button class="bk" data-go="back"><i class="ti ti-chevron-left"></i></button><div class="htitleblk"><div class="htitle">Messages</div><div class="hsub" id="pjSub">Wheeler Drilling · WO-1042</div></div><button class="info"><i class="ti ti-info-circle"></i></button></div>
+      <div class="seg"><button class="segbtn active" data-action="pj" data-seg="cust"><i class="ti ti-eye"></i>Client</button><button class="segbtn" data-action="pj" data-seg="intl"><i class="ti ti-lock"></i>Internal</button></div>
+      <div class="ctx cust" id="pjBnCust"><i class="ti ti-eye"></i><span><b>The client sees this thread.</b></span></div>
+      <div class="ctx intl hideme" id="pjBnIntl"><i class="ti ti-lock"></i><span><b>Crew thread · read-only here.</b> Post from Chat.</span></div>
+      <div class="scroll pad" id="pjThread">
+        <div id="pjCust">
+          <div class="sys"><span class="syschip"><i class="ti ti-flag"></i>Job opened · Jun 12</span></div>
+          <div class="msg in"><div class="mav">DW</div><div class="mcol"><div class="bub">Hey Marc, the #3 genset is down again — won't hold load. Can you get someone out?</div><div class="meta">Jun 12 · 3:58p</div></div></div>
+          <div class="msg out"><div class="mcol"><div class="bub">We've got you, Dale. Dispatching a tech first thing — I'll send an estimate shortly.</div><div class="meta">Jun 12 · 4:10p <span class="seenpill" data-action="seen" data-seen="cust1">SEEN<span class="seenav"><span>DW</span></span><i class="ti ti-chevron-up" style="font-size:11px"></i></span></div></div></div>
+          <div class="sys"><span class="syschip doc"><i class="ti ti-file-text"></i>Estimate sent · $8,420 · tap to view</span></div>
+          <div class="msg in"><div class="mav">DW</div><div class="mcol"><div class="bub">Any update this morning?</div><div class="meta">8:30a</div></div></div>
+          <div class="msg out"><div class="mcol"><div class="bub">Luis is on site now — firm update by noon.</div><div class="meta">8:32a <span class="seenpill" data-action="seen" data-seen="cust2">SEEN<span class="seenav"><span>DW</span></span><i class="ti ti-chevron-up" style="font-size:11px"></i></span></div></div></div>
+        </div>
+        <div id="pjIntl" class="hideme">
+          <div class="sys"><span class="syschip"><i class="ti ti-progress"></i>Status → In progress · 6:02a</span></div>
+          <div class="msg in"><div class="mav">LM</div><div class="mcol"><div class="msender">Luis</div><div class="bub">On site. Won't hold load past 60%, smells like a fuel issue.</div><div class="meta">6:20a</div></div></div>
+          <div class="msg in"><div class="mav">RG</div><div class="mcol"><div class="msender">Ray</div><div class="bub">Could be the governor actuator. Want me to pull the spare?</div><div class="meta">6:24a</div></div></div>
+          <div class="msg out"><div class="mcol"><div class="bub">Yeah, grab it. Let's confirm before we quote anything firm.</div><div class="meta">You · 6:26a <span class="seenpill" data-action="seen" data-seen="intl1">SEEN<span class="seenav"><span>LM</span><span>RG</span></span><i class="ti ti-chevron-up" style="font-size:11px"></i></span></div></div></div>
+        </div>
+      </div>
+      <div class="composer2" id="pjFootCust"><button class="attach"><i class="ti ti-plus"></i></button><input class="cin" placeholder="Message the client…"/><button class="send"><i class="ti ti-send"></i></button></div>
+      <div class="locked hideme" id="pjFootIntl"><div class="lockic"><i class="ti ti-lock"></i></div><div class="locktext">Read-only — reply in the Chat tab.</div><button class="openbtn" data-go="tab:messages">Open Chat</button></div>
+    </div>
+
+    <!-- DRILL-IN: CHAT -->
+    <div class="screen" id="sc-chat">
+      <div class="dbar"><button class="bk" data-go="back"><i class="ti ti-chevron-left"></i></button><div class="htitleblk"><div class="htitle" id="chatTitle">Shop floor</div><div class="hsub" id="chatSub">You · Luis · Ray · Theo</div></div><button class="info"><i class="ti ti-users"></i></button></div>
+      <div class="scroll pad" id="chatThread"></div>
+      <div class="composer2"><button class="attach" data-action="sched-open"><i class="ti ti-plus"></i></button><input class="cin" id="chatInput" placeholder="Message Shop floor…"/><button class="send"><i class="ti ti-send"></i></button></div>
+    </div>
+
+    <!-- DRILL-IN: CREATE JOB (form — two modes) -->
+    <div class="screen" id="sc-newjob">
+      <div class="dbar"><button class="bk" data-go="back"><i class="ti ti-chevron-left"></i></button><div class="htitleblk"><div class="htitle" id="njTitle">Review new job</div><div class="hsub" id="njSub"><i class="ti ti-phone-incoming" style="font-size:11px"></i> From Dale Wheeler's call · <span data-action="nj-prov" style="color:#f4b657;cursor:pointer">play</span></div></div></div>
+      <div class="scroll pad">
+        <div class="nj-banner" id="njBanner"><i class="ti ti-sparkles"></i><div class="bt">Filled in from the call. Check each field — <b style="color:#f4b657">amber</b> = the app wasn't sure.</div></div>
+        <div class="nj-sec">CUSTOMER</div>
+        <div class="nj-card"><div class="nj-custrow" data-action="nj-cust"><div class="nj-custav" id="njCustAv">DW</div><div class="nj-custm"><div class="nj-custn" id="njCustN">Wheeler Drilling</div><div class="nj-custs" id="njCustS">Dale Wheeler · existing customer</div></div><span class="nj-matched" id="njMatched">MATCHED</span></div></div>
+        <div class="nj-sec">DETAILS</div>
+        <div class="nj-card"><div class="nj-grid">
+          <div class="nj-cell"><div class="nj-clr"><span class="nj-cln">EQUIPMENT</span><i class="ti ti-player-play nj-pv call nj-prov-ic" data-action="nj-prov"></i></div><input class="nj-input" id="njEquip" value="CAT 3512 genset"></div>
+          <div class="nj-cell"><div class="nj-clr"><span class="nj-cln">URGENCY</span><i class="ti ti-player-play nj-pv call nj-prov-ic" data-action="nj-prov"></i></div>
+            <div class="nj-self" data-action="nj-sel" data-sel="urg"><span class="val"><span class="nj-udot" style="background:#f4a92b"></span><span class="vt">High</span></span><i class="ti ti-chevron-down cvic"></i>
+              <div class="nj-menu"><div class="nj-opt" data-action="nj-opt" data-val="Low" data-color="#9aa3ab"><span class="nj-udot" style="background:#9aa3ab"></span>Low</div><div class="nj-opt" data-action="nj-opt" data-val="Medium" data-color="#6ea8d8"><span class="nj-udot" style="background:#6ea8d8"></span>Medium</div><div class="nj-opt on" data-action="nj-opt" data-val="High" data-color="#f4a92b"><span class="nj-udot" style="background:#f4a92b"></span>High</div><div class="nj-opt" data-action="nj-opt" data-val="Critical" data-color="#e0736a"><span class="nj-udot" style="background:#e0736a"></span>Critical</div></div>
+            </div>
+          </div>
+          <div class="nj-cell"><div class="nj-clr"><span class="nj-cln">LOCATION</span><i class="ti ti-alert-triangle nj-pv warn nj-prov-ic" data-action="nj-prov" data-warn="1"></i></div><input class="nj-input" id="njLoc" value="On-site · Hwy 64 pad"></div>
+          <div class="nj-cell"><div class="nj-clr"><span class="nj-cln">TIMELINE</span><i class="ti ti-bulb nj-pv bulb nj-prov-ic" data-action="nj-prov" data-bulb="1"></i></div>
+            <div class="nj-self" data-action="nj-sel" data-sel="tpl"><span class="val"><span class="vt">Genset service</span></span><i class="ti ti-chevron-down cvic"></i>
+              <div class="nj-menu"><div class="nj-opt on" data-action="nj-opt" data-val="Genset service">Genset service</div><div class="nj-opt" data-action="nj-opt" data-val="In-frame rebuild">In-frame rebuild</div><div class="nj-opt" data-action="nj-opt" data-val="Field repair">Field repair</div><div class="nj-opt add" data-action="nj-opt" data-val="__custom__"><i class="ti ti-plus"></i>New custom timeline…</div></div>
+            </div>
+          </div>
+        </div></div>
+        <div class="nj-sec">PROBLEM</div>
+        <div class="nj-card" style="padding-bottom:12px"><div class="nj-clr" style="margin-bottom:8px"><span class="nj-cln">WHAT'S WRONG</span><i class="ti ti-player-play nj-pv call nj-prov-ic" data-action="nj-prov"></i></div><textarea class="nj-input" id="njProblem" rows="3">Won't hold load above 60% — suspected fuel injection or governor. Hard deadline before tonight's shift change.</textarea></div>
+        <div class="nj-sec">ASSIGN TO</div>
+        <div class="nj-card"><div class="nj-suggnote" id="njSugg"><i class="ti ti-bulb"></i>Luis suggested (named on the call) — add more if needed</div>
+          <div class="nj-techs"><div class="nj-tc sel" data-action="nj-tech" data-tech="Luis Mendez"><span class="ta">LM</span>Luis</div><div class="nj-tc" data-action="nj-tech" data-tech="Ray Garza"><span class="ta">RG</span>Ray</div><div class="nj-tc" data-action="nj-tech" data-tech="Dana Ortiz"><span class="ta">DO</span>Dana</div><div class="nj-tc" data-action="nj-tech" data-tech="Theo Krause"><span class="ta">TK</span>Theo</div><div class="nj-tc" data-action="nj-later"><span class="ta"><i class="ti ti-clock" style="font-size:13px"></i></span>Later</div></div>
+        </div>
+      </div>
+      <div class="nj-foot"><div class="nj-submit" data-action="nj-submit"><i class="ti ti-circle-check"></i>Create job</div></div>
+      <div class="nj-success" id="njSuccess">
+        <div class="nj-scheck"><i class="ti ti-check"></i></div>
+        <div class="nj-stitle">Job created</div>
+        <div class="nj-swo" id="njSwo">WO-1043 · WHEELER DRILLING</div>
+        <div class="nj-scard">
+          <div class="nj-sline"><i class="ti ti-users"></i><span>Assigned to <b id="njSTech" style="color:#f0eee9;font-weight:500">Luis Mendez</b></span></div>
+          <div class="nj-sline"><i class="ti ti-timeline-event"></i><span><span id="njSTpl">Genset service</span> timeline started</span></div>
+          <div class="nj-sline" id="njSRecLine"><i class="ti ti-file-text"></i><span>Call recording &amp; transcript attached</span></div>
+          <div class="nj-sline"><i class="ti ti-bell"></i><span><span id="njSNotif">Tech notified</span> · urgency <span id="njSUrg">High</span></span></div>
+        </div>
+        <div class="nj-sbtns"><div class="nj-sbtn g" data-action="nj-again">Review again</div><div class="nj-sbtn p" data-go="back">Done</div></div>
+      </div>
+    </div>
+
+    <!-- DRILL-IN: INCOMING CALL -->
+    <div class="screen" id="sc-incoming">
+      <div class="cf-inctop"><div class="cf-inclabel">INCOMING CALL</div><div class="cf-increc">Calls are recorded — Dale is notified on answer</div></div>
+      <div class="cf-inccenter">
+        <div class="cf-ringwrap"><span class="cf-ring"></span><span class="cf-ring r2"></span><div class="cf-incav">DW</div></div>
+        <div class="cf-incname">Dale Wheeler</div>
+        <div class="cf-incbiz">Wheeler Drilling · mobile</div>
+      </div>
+      <div class="cf-incactions">
+        <div class="cf-quickrow"><div class="cf-quick" data-action="cd-attach"><div class="cf-qb"><i class="ti ti-briefcase"></i><span class="cf-qbadge">2</span></div>Jobs</div><div class="cf-quick" data-toast="Quick reply opened"><div class="cf-qb"><i class="ti ti-message"></i></div>Message</div><div class="cf-quick" data-toast="Reminder set"><div class="cf-qb"><i class="ti ti-clock"></i></div>Remind</div></div>
+        <div class="cf-bigactions"><div class="cf-callact" data-go="back"><div class="cf-actbtn dec"><i class="ti ti-phone-off"></i></div><span class="cf-actl">Decline</span></div><div class="cf-callact" data-action="inc-accept"><div class="cf-actbtn acc"><i class="ti ti-phone"></i></div><span class="cf-actl">Accept</span></div></div>
+      </div>
+    </div>
+
+    <!-- DRILL-IN: ACTIVE CALL -->
+    <div class="screen" id="sc-active">
+      <div class="cf-chead">
+        <div class="cf-recrow"><span class="cf-recdot"></span>REC<span style="color:#e89089">&nbsp;· 04:12</span></div>
+        <div class="cf-recnote">Recording — caller was notified at the start</div>
+        <div class="cf-cav2">DW</div>
+        <div class="cf-cname">Dale Wheeler</div>
+        <div class="cf-cbiz">Wheeler Drilling · incoming</div>
+        <div class="cf-cctx" data-action="cd-attach"><i class="ti ti-briefcase"></i>2 open jobs · WO-1042<i class="ti ti-chevron-right"></i></div>
+      </div>
+      <div class="cf-tsection" id="acTsection">
+        <div class="cf-tlabel" data-action="ac-collapse"><span class="cf-tlabel-l"><i class="ti ti-chevron-down cf-tchev"></i><span class="eyebrow">LIVE TRANSCRIPT</span></span><span class="cf-live"><span class="cf-livedot"></span>Live</span></div>
+        <div class="cf-transcript">
+          <div class="cf-tline"><div class="cf-who them">Dale<span class="tt">2:58</span></div><div class="cf-ttext">Number 3 genset's down again — won't hold load past 60%.</div></div>
+          <div class="cf-tline"><div class="cf-who you">You<span class="tt">2:59</span></div><div class="cf-ttext">When did it start?</div></div>
+          <div class="cf-tline"><div class="cf-who them">Dale<span class="tt">3:00</span></div><div class="cf-ttext">This morning. We've got a shift change tonight, I need it back fast.</div></div>
+          <div class="cf-tline hl"><div class="cf-who you">You<span class="tt">3:01</span></div><div class="cf-ttext">Okay — flagging this: hard deadline tonight, it has to hold full load before the night shift.</div><div class="cf-hltag"><i class="ti ti-highlight"></i>HIGHLIGHT</div></div>
+          <div class="cf-tline" id="acLive"><div class="cf-who them">Dale<span class="tt">3:02</span></div><div class="cf-ttext">Exactly. The whole crew's waiting on it.</div></div>
+          <div class="cf-listening"><span class="cf-ldots"><span></span><span></span><span></span></span>Listening &amp; transcribing…</div>
+        </div>
+        <div class="cf-tcollapsed"><i class="ti ti-file-text"></i><div class="t1">Transcript hidden</div><div class="t2">Still recording &amp; transcribing — tap “Live transcript” to reopen</div></div>
+      </div>
+      <div class="cf-controls">
+        <div class="cf-hlbar" id="acHl" data-action="ac-hl"><i class="ti ti-highlight"></i><span id="acHlTxt">Highlight<span class="sub">&nbsp;&nbsp;or say “highlight this”</span></span></div>
+        <div class="cf-ctrlrow"><div class="cf-ctrl" data-action="ac-mute"><div class="cf-callbtn" id="acMute"><i class="ti ti-microphone"></i></div><span class="cf-clbl" id="acMuteLbl">Mute</span></div><div class="cf-ctrl"><div class="cf-callbtn"><i class="ti ti-volume"></i></div><span class="cf-clbl">Speaker</span></div><div class="cf-ctrl"><div class="cf-callbtn"><i class="ti ti-dialpad"></i></div><span class="cf-clbl">Keypad</span></div><div class="cf-ctrl"><div class="cf-callbtn"><i class="ti ti-user-plus"></i></div><span class="cf-clbl">Add tech</span></div></div>
+        <div class="cf-endcall" data-action="ac-end"><i class="ti ti-phone-off"></i>End call</div>
+      </div>
+    </div>
+
+    <!-- DRILL-IN: CALL DETAIL -->
+    <div class="screen" id="sc-calldetail">
+      <div class="dbar"><button class="bk" data-go="back"><i class="ti ti-chevron-left"></i></button><div class="htitleblk"><div class="htitle">Call details</div></div><button class="info" data-toast="Share link copied"><i class="ti ti-share"></i></button></div>
+      <div class="scroll pad">
+        <div class="cf-cdcard">
+          <div class="cf-hcrow"><div class="cf-cdav" id="cdAv">DW</div><div><div class="cf-hcname" id="cdName">Dale Wheeler</div><div class="cf-hcbiz" id="cdBiz">Wheeler Drilling</div></div></div>
+          <div class="cf-hcmeta"><span class="cf-dir"><i class="ti ti-phone-incoming"></i>Incoming</span><span class="cf-metatxt" id="cdMeta">Today · 7:42a · 4m 38s</span></div>
+          <div class="cf-recnote2"><i class="ti ti-circle-check"></i>Recorded — consent captured at 0:00</div>
+          <div class="cf-cctx" data-action="cd-attach"><i class="ti ti-briefcase"></i>2 open jobs · WO-1042<i class="ti ti-chevron-right"></i></div>
+        </div>
+        <div class="eyebrow" style="margin:0 2px 8px">AI SUMMARY</div>
+        <div class="cf-cdcard"><div class="cf-sumtext">Dale's #3 genset (WO-1042) is down again — won't hold load over 60%, with a hard deadline before tonight's shift change. Marc flagged it urgent and is reprioritizing Luis to this unit.</div><div class="cf-aitem"><span class="d"></span>Genset must hold full load before the night shift tonight</div><div class="cf-aitem"><span class="d"></span>Luis pulled off the other unit to prioritize this</div></div>
+        <div class="eyebrow" style="margin:0 2px 8px">VOICE LOG</div>
+        <div class="cf-cdcard"><div class="cf-player"><div class="cf-play" id="cdPlay" data-action="cd-play"><i class="ti ti-player-play"></i></div><div class="cf-wavewrap"><div class="cf-wave" id="cdWave"></div><div class="cf-wtimes"><span id="cdCur">0:00</span><span>4:38</span></div></div></div><div class="cf-marklbl"><i class="ti ti-highlight"></i>2 highlights marked in amber — tap to jump</div></div>
+        <div class="eyebrow" style="margin:0 2px 8px">HIGHLIGHTS · 2</div>
+        <div class="cf-hlitem" data-action="cd-jump" data-j="1"><div class="cf-hlplay"><i class="ti ti-player-play"></i></div><div class="cf-hlq"><div class="cf-hlqt">"Hard deadline tonight — it has to hold full load before the night shift."</div><div class="cf-hlqm">You · 3:01</div></div></div>
+        <div class="cf-hlitem" data-action="cd-jump" data-j="2"><div class="cf-hlplay"><i class="ti ti-player-play"></i></div><div class="cf-hlq"><div class="cf-hlqt">"I'm pulling Luis off the other unit to make this the priority."</div><div class="cf-hlqm">You · 3:03</div></div></div>
+        <div class="eyebrow" style="margin:14px 2px 8px">TRANSCRIPT</div>
+        <div class="cf-cdcard">
+          <div class="cf-tline"><div class="cf-who them">Dale<span class="tt">2:58</span></div><div class="cf-ttext">Number 3 genset's down again — won't hold load past 60%.</div></div>
+          <div class="cf-tline"><div class="cf-who you">You<span class="tt">2:59</span></div><div class="cf-ttext">When did it start?</div></div>
+          <div class="cf-tline"><div class="cf-who them">Dale<span class="tt">3:00</span></div><div class="cf-ttext">This morning. We've got a shift change tonight, I need it back fast.</div></div>
+          <div class="cf-tline hl" id="cdHl1"><div class="cf-who you">You<span class="tt">3:01</span></div><div class="cf-ttext">Flagging this — hard deadline tonight, it has to hold full load before the night shift.</div><div class="cf-hltag"><i class="ti ti-highlight"></i>HIGHLIGHT</div></div>
+          <div class="cf-tline"><div class="cf-who them">Dale<span class="tt">3:02</span></div><div class="cf-ttext">Exactly. The whole crew's waiting on it.</div></div>
+          <div class="cf-tline hl" id="cdHl2"><div class="cf-who you">You<span class="tt">3:03</span></div><div class="cf-ttext">Okay — I'm pulling Luis off the other unit to make this the priority.</div><div class="cf-hltag"><i class="ti ti-highlight"></i>HIGHLIGHT</div></div>
+          <div class="cf-tline"><div class="cf-who them">Dale<span class="tt">3:04</span></div><div class="cf-ttext">Appreciate it, Marc.</div></div>
+        </div>
+        <div class="eyebrow" style="margin:0 2px 8px">MORE</div>
+        <div class="cf-footbtns" style="margin-bottom:6px"><div class="cf-btn attach" style="font-size:12px" data-toast="Estimate draft started"><i class="ti ti-file-text"></i>Estimate</div><div class="cf-btn attach" style="font-size:12px" data-toast="Callback reminder set"><i class="ti ti-clock"></i>Callback</div></div>
+      </div>
+      <div class="cf-foot"><div class="cf-footbtns"><div class="cf-btn attach" data-action="cd-attach"><i class="ti ti-link"></i>Attach to job</div><div class="cf-btn create" data-go="newjob:fromcall"><i class="ti ti-clipboard-plus"></i>Create job</div></div></div>
+    </div>
+  </div>
+
+  <div class="nav" id="nav">
+    <div class="ni active" data-go="tab:dash"><i class="ti ti-layout-dashboard"></i><span>Dash</span></div>
+    <div class="ni" data-go="tab:service"><i class="ti ti-tools"></i><span>Service</span><span class="b">7</span></div>
+    <div class="fab" data-go="sheet:new"><i class="ti ti-plus"></i></div>
+    <div class="ni" data-go="tab:messages"><i class="ti ti-message-2"></i><span>Chat</span><span class="b">5</span></div>
+    <div class="ni" data-go="tab:calls"><i class="ti ti-phone"></i><span>Calls</span></div>
+  </div>
+
+  <div class="backdrop" id="bd" data-go="closesheet"></div>
+  <div class="sheet" id="sheet">
+    <div class="grab"></div>
+    <div class="sheet-head"><span class="sheet-title" id="stitle">Title</span><button class="sx" data-go="closesheet"><i class="ti ti-x"></i></button></div>
+    <div class="sheet-body" id="sbody"></div>
+  </div>
+  <div class="cf-toast" id="cftoast"><i class="ti ti-player-play"></i><span id="cftoasttxt"></span></div>
+</div>
+</div>
+
+<script>
+(function(){
+var ST={prog:{label:'In progress',c:'#7bbf6a'},parts:{label:'Awaiting parts',c:'#f4a92b'},diag:{label:'Diagnosing',c:'#6ea8d8'},sched:{label:'Scheduled',c:'#9aa3ab'},est:{label:'Estimate sent',c:'#f4a92b'},newr:{label:'New request',c:'#6ea8d8'}};
+var UR={crit:{label:'Critical',c:'#e0736a'},high:{label:'High',c:'#f4a92b'},med:{label:'Medium',c:'#6ea8d8'},low:{label:'Low',c:'#9aa3ab'},nw:{label:'New',c:'#6ea8d8'}};
+var JOBS={
+ wheeler:{num:'WO-1042',biz:'Wheeler Drilling',urg:UR.high,veh:'CAT 3512 genset',loc:'On-site · Hwy 64',status:ST.prog,tech:'Luis Mendez',desc:"Generator down on the #3 rig — won't hold load above 60%. Suspect fuel injection or governor actuator. Customer needs it online before the next shift change tonight.",hist:[{s:'In progress',by:'Luis Mendez',t:'6:02a',c:'#7bbf6a'},{s:'Dispatched',by:'Marc',t:'5:40a',c:'#6ea8d8'},{s:'Scheduled',by:'Office',t:'Jun 12',c:'#9aa3ab'},{s:'New request',by:'Portal',t:'Jun 12',c:'#6ea8d8'}]},
+ sanjuan:{num:'WO-1041',biz:'San Juan Transit',urg:UR.med,veh:'Cummins ISX15',loc:'Shop · Bay 2',status:ST.prog,tech:'Ray Garza',desc:"Coolant leak plus aftertreatment fault codes. Pressure-testing the cooling system, then regen, clear codes and road test.",hist:[{s:'In progress',by:'Ray Garza',t:'7:15a',c:'#7bbf6a'},{s:'Scheduled',by:'Office',t:'Jun 12',c:'#9aa3ab'}]},
+ mesa:{num:'WO-1037',biz:'Mesa Haul',urg:UR.crit,veh:'Detroit DD15',loc:'Shop · Bay 1',status:ST.parts,tech:'Dana Ortiz',desc:"Turbo failure with metal in the oil. Engine torn down and waiting on a replacement turbo that's been backordered — ETA slipped twice. Customer calling daily.",hist:[{s:'Awaiting parts',by:'Dana Ortiz',t:'Jun 11',c:'#f4a92b'},{s:'In progress',by:'Dana Ortiz',t:'Jun 10',c:'#7bbf6a'},{s:'Scheduled',by:'Office',t:'Jun 9',c:'#9aa3ab'}]},
+ fourcorners:{num:'WO-1045',biz:'Four Corners Concrete',urg:UR.med,veh:'CAT C15',loc:'Shop · Bay 3',status:ST.diag,tech:'Theo Krause',desc:"Intermittent power loss under load. Pulling ECM data and checking fuel pressure.",hist:[{s:'Diagnosing',by:'Theo Krause',t:'8:30a',c:'#6ea8d8'},{s:'Scheduled',by:'Office',t:'Jun 12',c:'#9aa3ab'}]},
+ aztec:{num:'WO-1039',biz:'Aztec Well Service',urg:UR.high,veh:'Cummins QSK19',loc:'On-site · Lybrook',status:ST.parts,tech:'Unassigned',desc:"Hard start, low rail pressure. Injector set on order — needs a tech assigned the moment parts land.",hist:[{s:'Awaiting parts',by:'Office',t:'Jun 11',c:'#f4a92b'},{s:'Diagnosing',by:'Luis Mendez',t:'Jun 10',c:'#6ea8d8'}]},
+ navajo:{num:'WO-1048',biz:'Navajo Freight',urg:UR.low,veh:'Detroit DD16',loc:'Shop',status:ST.sched,tech:'Unassigned',desc:"Routine PM service and DOT inspection. Drop-off scheduled for next week.",hist:[{s:'Scheduled',by:'Office',t:'9:05a',c:'#9aa3ab'}]},
+ durango:{num:'WO-1033',biz:'Durango Logging',urg:UR.med,veh:'CAT C18',loc:'On-site · Bayfield',status:ST.est,tech:'Sam Pruitt',desc:"Top-end rebuild quote sent for approval. Waiting on customer sign-off before ordering parts.",hist:[{s:'Estimate sent',by:'Sam Pruitt',t:'Jun 12',c:'#f4a92b'},{s:'Diagnosing',by:'Sam Pruitt',t:'Jun 11',c:'#6ea8d8'}]},
+ newreq:{num:'WO-NEW',biz:'Four Corners Ready-Mix',urg:UR.nw,veh:'Mixer truck',loc:'On-site · Aztec',status:ST.newr,tech:'Unassigned',desc:"Submitted via the portal 11 minutes ago: \"Truck won't start, think it's electrical. Need someone today if possible.\" Needs triage + a callback.",hist:[{s:'New request',by:'Portal',t:'8:01a',c:'#6ea8d8'}]}
+};
+var SERVICE_IDS=['wheeler','sanjuan','mesa','fourcorners','aztec','navajo','durango'];
+var THREADS={
+ luis:{title:'Luis Mendez',sub:'Direct message',group:false},
+ shop:{title:'Shop floor',sub:'You · Luis · Ray · Theo',group:true},
+ wheeler:{title:'Wheeler Drilling',sub:'Job chat · You · Luis',group:true,job:true},
+ ray:{title:'Ray Garza',sub:'Direct message',group:false},
+ parts:{title:'Parts & ordering',sub:'You · Office · Ray',group:true}
+};
+var INBOX=[
+ {id:'luis',ini:'LM',name:'Luis Mendez',prev:'Parts ordered, ETA Wed. Back Thurs…',t:'8:23a',unread:true,group:false},
+ {id:'shop',ini:'',name:'Shop floor',prev:'Marc: Who\'s covering the Aztec tow…',t:'7:55a',group:true},
+ {id:'wheeler',ini:'',name:'Wheeler Drilling',prev:'Luis: Thermostat\'s stuck open, ordering…',t:'Yest',group:true,job:true},
+ {id:'ray',ini:'RG',name:'Ray Garza',prev:'Headed to Pit 3 now.',t:'Yest',group:false},
+ {id:'parts',ini:'',name:'Parts & ordering',prev:'Office: DD15 gasket set came in.',t:'Tue',group:true}
+];
+var TL_STEPS=[
+ {name:'Diagnosed',meta:'Mon 9:40a · Marc',state:'done'},
+ {name:'Estimate approved',meta:'Mon 3:10p · Office',state:'done'},
+ {name:'Waiting on parts',meta:'Since Wed · Luis',state:'cur'},
+ {name:'Repair & reassemble',meta:'',state:'up'},
+ {name:'Test under load',meta:'',state:'up'},
+ {name:'Ready for pickup',meta:'',state:'up'}
+];
+var TL_CUST=[
+ {name:'Diagnosed',meta:'Mon, Jun 15',state:'done'},
+ {name:'Estimate approved',meta:'Mon, Jun 15',state:'done'},
+ {name:'Waiting on parts',meta:'Parts due Wed',state:'cur',note:''},
+ {name:'Repair & reassemble',meta:'',state:'up'},
+ {name:'Test under load',meta:'',state:'up'},
+ {name:'Ready for pickup',meta:'',state:'up'}
+];
+
+var $=function(s,r){return (r||document).querySelector(s)};
+var el=function(id){return document.getElementById(id)};
+var tint=function(h){return h+'24'};
+var techHtml=function(t){return t==='Unassigned'?'<span style="color:#7e858c">Unassigned</span>':t};
+
+// ---------- render tab lists ----------
+function renderService(){
+ el('serviceList').innerHTML=SERVICE_IDS.map(function(id){var j=JOBS[id];return '<div class="jcard" data-go="job:'+id+'"><div class="jc2"><div><div class="jcl">BUSINESS</div><div class="jcv biz">'+j.biz+'</div></div><div class="jcright"><div class="jcl">URGENCY</div><span class="upill" style="background:'+tint(j.urg.c)+';color:'+j.urg.c+'">'+j.urg.label+'</span></div></div><div class="jc2"><div><div class="jcl">VEHICLE</div><div class="jcv">'+j.veh+'</div></div><div class="jcright"><div class="jcl">LOCATION</div><div class="jcv">'+j.loc+'</div></div></div><div class="jc2"><div><div class="jcl">STATUS</div><span class="upill" style="background:'+tint(j.status.c)+';color:'+j.status.c+'">'+j.status.label+'</span></div><div class="jcright"><div class="jcl">TECH</div><div class="jcv" style="font-size:13px">'+techHtml(j.tech)+'</div></div></div><div class="jissue">'+j.desc+'</div></div>'}).join('');
+}
+function renderInbox(){
+ el('inboxList').innerHTML='<div style="padding:4px 14px 14px">'+INBOX.map(function(m){
+  var avi=m.group?'<div class="av" style="border-radius:11px;border:1px solid rgba(255,255,255,.08)"><i class="ti ti-users" style="font-size:18px;color:#9aa3ab"></i></div>':'<div class="av">'+m.ini+'</div>';
+  if(m.job)avi='<div class="av" style="border-radius:11px;background:rgba(244,169,43,.13);border:1px solid rgba(244,169,43,.4)"><i class="ti ti-tools" style="font-size:18px;color:#f4a92b"></i></div>';
+  var dot=m.unread?'<span style="width:9px;height:9px;border-radius:50%;background:#f4a92b;display:inline-block"></span>':'';
+  return '<div class="row tap" data-go="chat:'+m.id+'">'+avi+'<div class="main"><div class="l1"><span class="nm">'+m.name+'</span><span class="time">'+m.t+'</span></div><div class="l2"><span class="job">'+m.prev+'</span>'+dot+'</div></div></div>'}).join('')+'</div>';
+}
+
+// ---------- details ----------
+function fillDetails(id){
+ var j=JOBS[id];if(!j)return;curJob=id;
+ el('dNum').textContent=j.num;el('dBiz').textContent=j.biz;el('dVeh').textContent=j.veh;el('dLoc').textContent=j.loc;
+ var u=el('dUrg');u.textContent=j.urg.label;u.style.background=tint(j.urg.c);u.style.color=j.urg.c;
+ var s=el('dStatus');s.textContent=j.status.label;s.style.background=tint(j.status.c);s.style.color=j.status.c;
+ el('dTech').innerHTML=techHtml(j.tech);
+ el('dHist').innerHTML=j.hist.map(function(h){return '<div class="he"><span class="hdot" style="background:'+h.c+'"></span><div style="flex:1"><div class="hs">'+h.s+'</div><div class="hby">by '+h.by+'</div></div><span class="ht">'+h.t+'</span></div>'}).join('');
+ var d=el('dDesc');d.textContent=j.desc;d.classList.add('clamp');el('dMore').querySelector('span').textContent='Show more';el('dMore').querySelector('i').className='ti ti-chevron-down';
+ el('dMore').style.display=(d.scrollHeight>d.clientHeight+2)?'inline-flex':'none';
+ el('tlBiz').textContent=j.biz.toUpperCase();
+ el('pjSub').textContent=j.biz+' · '+j.num;
+}
+el('dMore').addEventListener('click',function(){var d=el('dDesc');var c=d.classList.toggle('clamp');this.querySelector('span').textContent=c?'Show more':'Show less';this.querySelector('i').className=c?'ti ti-chevron-down':'ti ti-chevron-up'});
+
+// ---------- timeline ----------
+var tlEdit=false;
+function renderTL(){
+ el('tlSteps').innerHTML=TL_STEPS.map(function(s,i){
+  var node=s.state==='done'?'<div class="tnode done"><i class="ti ti-check"></i></div>':(s.state==='cur'?'<div class="tnode cur"><i class="ti ti-tool"></i></div>':'<div class="tnode"></div>');
+  var conn=i<TL_STEPS.length-1?'<div class="tconn"></div>':'';
+  var tag=s.state==='cur'?'<span class="curtag">Current</span>':'';
+  var right=(tlEdit&&s.state==='up')?'<div class="stephandle"><i class="ti ti-grip-vertical"></i><i class="ti ti-x x" data-action="del-step" data-i="'+i+'"></i></div>':'';
+  var meta=s.meta?'<div class="tmeta">'+s.meta+'</div>':'';
+  var tap=(s.state!=='up')?' tap" data-action="tl-step" data-i="'+i+'"':'"';
+  return '<div class="tstep'+tap+'><div class="trail">'+node+conn+'</div><div class="tbody"><div class="tname '+(s.state==='up'?'up':'')+'">'+s.name+tag+'</div>'+meta+'</div>'+right+'</div>'}).join('');
+}
+function renderTLCust(){
+ el('tlCustSteps').innerHTML=TL_CUST.map(function(s,i){
+  var node=s.state==='done'?'<div class="tnode done"><i class="ti ti-check"></i></div>':(s.state==='cur'?'<div class="tnode cur"><i class="ti ti-tool"></i></div>':'<div class="tnode"></div>');
+  var conn=i<TL_CUST.length-1?'<div class="tconn"></div>':'';
+  var tag=s.state==='cur'?'<span class="curtag">We\'re here</span>':'';
+  var meta=s.meta?'<div class="tmeta">'+s.meta+'</div>':'';
+  var note=s.note?'<div class="shopnote"><div class="hh"><i class="ti ti-message-2"></i>Note from the shop</div><p>'+s.note+'</p></div>':'';
+  return '<div class="tstep"><div class="trail">'+node+conn+'</div><div class="tbody"><div class="tname '+(s.state==='up'?'up':'')+'">'+s.name+tag+'</div>'+meta+note+'</div></div>'}).join('');
+}
+
+// ---------- per-job ----------
+function pjMode(m){var c=m==='cust';
+ $('[data-seg="cust"]',el('sc-perjob')).classList.toggle('active',c);$('[data-seg="intl"]',el('sc-perjob')).classList.toggle('active',!c);
+ el('pjCust').classList.toggle('hideme',!c);el('pjIntl').classList.toggle('hideme',c);
+ el('pjBnCust').classList.toggle('hideme',!c);el('pjBnIntl').classList.toggle('hideme',c);
+ el('pjFootCust').classList.toggle('hideme',!c);el('pjFootIntl').classList.toggle('hideme',c);
+ el('pjThread').scrollTop=el('pjThread').scrollHeight;
+}
+
+// ---------- chat ----------
+function openChat(id){
+ var th=THREADS[id]||THREADS.shop;curChat=id;
+ el('chatTitle').textContent=th.title;el('chatSub').textContent=th.sub;el('chatInput').placeholder='Message '+th.title+'…';
+ var body='';
+ if(id==='shop'){
+  body=''
+  +'<div class="msg in"><div class="mav">RG</div><div class="mcol"><div class="msender">Ray</div><div class="bub">Tow\'s booked for the Aztec DD15 — noon.</div><div class="meta">7:50a</div></div></div>'
+  +'<div class="msg out"><div class="mcol"><div class="bub">Good. Luis, you free to ride along?</div><div class="meta">7:52a <span class="seenpill" data-action="seen" data-seen="shop_good">SEEN<span class="seenav"><span>LM</span><span>RG</span><span>TK</span></span><i class="ti ti-chevron-up" style="font-size:11px"></i></span></div></div></div>'
+  +'<div class="msg in"><div class="mav">LM</div><div class="mcol"><div class="msender">Luis</div><div class="bub">Yeah, after the genset parts call.</div><div class="meta">7:55a</div></div></div>'
+  +'<div class="msg out"><div class="mcol"><div class="bub">Perfect, I\'ll square away the customer.</div><div class="meta">7:58a <span class="seenpill" data-action="seen" data-seen="shop">SEEN<span class="seenav"><span>LM</span><span>RG</span></span><i class="ti ti-chevron-up" style="font-size:11px"></i></span></div></div></div>'
+  +'<div class="schedbub"><div class="schedhd"><i class="ti ti-clock"></i>SCHEDULED · TOMORROW 6:45 AM</div><div class="schedtx">Morning — haul truck\'s first priority today, then the genset.</div></div>';
+ } else if(id==='wheeler'){
+  body=''
+  +'<div class="sys"><span class="syschip"><i class="ti ti-tools"></i>Job chat · Wheeler Drilling</span></div>'
+  +'<div class="msg in"><div class="mav">LM</div><div class="mcol"><div class="msender">Luis</div><div class="bub">Thermostat\'s stuck open, ordering a new one + temp sensor.</div><div class="meta">Yest · 4:12p</div></div></div>'
+  +'<div class="msg out"><div class="mcol"><div class="bub">Copy. Tag it so it shows on the job.</div><div class="meta">Yest · 4:15p <span class="rd"><i class="ti ti-checks"></i>Seen</span></div></div></div>';
+ } else {
+  body=''
+  +'<div class="msg in"><div class="mav">'+(THREADS[id]&&!THREADS[id].group?id.slice(0,2).toUpperCase():'··')+'</div><div class="mcol"><div class="bub">'+(INBOX.filter(function(x){return x.id===id})[0]||{prev:'…'}).prev+'</div><div class="meta">8:23a</div></div></div>'
+  +'<div class="msg out"><div class="mcol"><div class="bub">Got it, thanks.</div><div class="meta">8:25a <span class="rd"><i class="ti ti-checks"></i>Seen</span></div></div></div>';
+ }
+ el('chatThread').innerHTML=body;
+ el('chatThread').scrollTop=el('chatThread').scrollHeight;
+}
+
+// ---------- SHEETS ----------
+function jobRows(ids){return ids.map(function(id){var j=JOBS[id];return '<div class="jr" data-go="job:'+id+'"><span class="jdot" style="background:'+j.status.c+'"></span><div class="jmain"><div class="jb">'+j.biz+'</div><div class="jv">'+j.veh+'</div></div><div class="jright"><div class="jstat" style="color:'+j.status.c+'">'+j.status.label+'</div><div class="jt">'+techHtml(j.tech)+'</div></div><i class="ti ti-chevron-right" style="font-size:17px;color:#5f666d;flex-shrink:0"></i></div>'}).join('')}
+var roster=[
+ {ini:'LM',name:'Luis Mendez',role:'Lead tech',state:'on',site:true,biz:'Wheeler Drilling',veh:'CAT 3512',time:'2h 15m',id:'wheeler'},
+ {ini:'RG',name:'Ray Garza',role:'Tech',state:'on',bay:'Bay 2',biz:'San Juan Transit',veh:'Cummins ISX',time:'1h 40m',id:'sanjuan'},
+ {ini:'DO',name:'Dana Ortiz',role:'Apprentice',state:'on',bay:'Bay 1',biz:'Mesa Haul',veh:'Detroit DD15',time:'45m',id:'mesa'},
+ {ini:'TK',name:'Theo Krause',role:'Tech',state:'idle'},
+ {ini:'SP',name:'Sam Pruitt',role:'Tech',state:'off'},
+ {ini:'GR',name:'Gil Romero',role:'Mobile tech',state:'off'}
+];
+function crewRows(items){return items.map(function(p){
+ var sc=p.state==='off'?'':(p.state==='idle'?'idle':'on');
+ var pres=p.state==='off'?'':'<span class="pres '+(p.state==='idle'?'idle':'on')+'"></span>';
+ var pill=p.state==='off'?'<span class="pill bay" style="opacity:.55">Off</span>':(p.state==='idle'?'<span class="pill idle">Idle</span>':(p.site?'<span class="pill site"><span class="pd" style="background:#6ea8d8"></span>On-site</span>':'<span class="pill bay">'+p.bay+'</span>'));
+ var l2l=p.state==='off'?'<span class="job" style="color:#6b727a">'+p.role+' · off shift</span>':(p.state==='idle'?'<span class="job">Available · Shop</span>':'<span class="job"><b>'+p.biz+'</b> · '+p.veh+'</span>');
+ var l2r=p.state==='idle'?'<span class="time">20m</span>':(p.state==='off'?'':'<span class="time">'+p.time+'</span>');
+ var go=p.id?' tap" data-go="job:'+p.id+'"':'"';
+ return '<div class="row'+go+' style="'+(p.state==='off'?'opacity:.6':'')+'"><div class="av '+sc+'">'+p.ini+pres+'</div><div class="main"><div class="l1"><span class="nm">'+p.name+'</span>'+pill+'</div><div class="l2">'+l2l+l2r+'</div></div></div>'}).join('')}
+var attn=[
+ {icon:'ti-alert-triangle',color:'red',title:'Turbo ETA missed',sub:'Mesa Haul · DD15 · 2 days late',job:'mesa'},
+ {icon:'ti-file-invoice',color:'amber',title:'Estimate needs approval',sub:'Wheeler Drilling · $8,420',job:'wheeler'},
+ {icon:'ti-inbox',color:'blue',title:'New job request',sub:'Four Corners Ready-Mix · 11m ago',job:'newreq'},
+ {icon:'ti-package',color:'amber',title:'Injectors backordered',sub:'Aztec Well Service · ETA Jun 16',job:'aztec'},
+ {icon:'ti-currency-dollar',color:'red',title:'Invoice overdue',sub:'Navajo Freight · $3,150 · 14 days',job:'navajo'},
+ {icon:'ti-clock',color:'amber',title:'Missing clock-in',sub:'Sam Pruitt · shift started 7:00a'}
+];
+function attnRows(items){return items.map(function(a){var go=a.job?' tap" data-go="job:'+a.job+'"':'"';return '<div class="row'+go+'><div class="ai '+a.color+'"><i class="ti '+a.icon+'"></i></div><div class="main"><div class="at">'+a.title+'</div><div class="as">'+a.sub+'</div></div><i class="ti ti-chevron-right chev"></i></div>'}).join('')}
+
+var crewPick={LM:true,RG:true,TK:false,OF:false};var taggedJob=null;
+var crewList=[{id:'LM',n:'Luis Mendez'},{id:'RG',n:'Ray Garza'},{id:'TK',n:'Theo Krause'},{id:'OF',n:'Office'}];
+function newchatBody(){
+ return '<div style="position:relative;margin:6px 0 4px"><i class="ti ti-search" style="position:absolute;left:13px;top:11px;color:#6b727a;font-size:16px"></i><input class="cinput" style="padding-left:38px" placeholder="Add crew…"/></div>'
+ +'<div class="seenlabel">CREW</div>'
+ +crewList.map(function(c){var on=crewPick[c.id];return '<div class="pickrow" data-action="crew-pick" data-id="'+c.id+'"><div class="av" style="width:36px;height:36px">'+c.id+'</div><div class="pickname">'+c.n+'</div><div class="radio'+(on?' on':'')+'">'+(on?'<i class="ti ti-check"></i>':'')+'</div></div>'}).join('')
+ +(taggedJob
+   ? '<div class="seenlabel">TAGGED JOB</div><div class="taggedjob"><div class="picico am"><i class="ti ti-tools"></i></div><div style="flex:1;min-width:0"><div style="font-size:14px;color:#f0eee9;font-weight:500">'+JOBS[taggedJob].biz+'</div><div class="picksub">'+JOBS[taggedJob].veh+' · '+JOBS[taggedJob].num+'</div></div><button class="tagx" data-action="tag-remove" aria-label="Remove job"><i class="ti ti-x"></i></button></div><div class="taghint"><i class="ti ti-link"></i>Messages here also post to this job\'s thread.</div>'
+   : '<div class="tagrow" data-action="tag-open"><i class="ti ti-link" style="font-size:17px"></i><span style="flex:1;font-size:13px">Tag a job</span><span style="font-size:10px;letter-spacing:.5px;color:#7e858c">OPTIONAL</span><i class="ti ti-chevron-right" style="font-size:18px;color:#5f666d"></i></div>')
+ +'<button class="bigbtn" data-go="closesheet"><i class="ti ti-message-plus"></i>START CHAT</button>';
+}
+function tagPickBody(){return '<div class="tagback" data-action="tag-back"><i class="ti ti-chevron-left"></i>Back to new chat</div><div class="seenlabel">PICK A JOB</div>'+SERVICE_IDS.map(function(id){var j=JOBS[id];return '<div class="pickrow" data-action="tag-pick" data-id="'+id+'"><div class="picico am"><i class="ti ti-tools"></i></div><div class="pickname">'+j.biz+'<div class="picksub">'+j.veh+' · '+j.num+'</div></div><i class="ti ti-chevron-right" style="color:#5f666d;font-size:18px"></i></div>'}).join('')}
+var schedPick=2;var schedOpts=[{i:'ti-clock',l:'In 1 hour'},{i:'ti-moon',l:'Tonight, 6:00 PM'},{i:'ti-sun',l:'Tomorrow, 6:45 AM'},{i:'ti-calendar',l:'Monday, 6:00 AM'},{i:'ti-calendar-plus',l:'Pick a date & time…'}];
+function schedBody(){
+ return '<div class="seenmsgprev"><div class="mt">MESSAGE</div><div class="pv" style="margin-top:5px">Morning — haul truck\'s first priority today, then the genset.</div></div>'
+ +schedOpts.map(function(o,i){var on=schedPick===i;return '<div class="pickrow" data-action="sched-pick" data-i="'+i+'"><div class="picico'+(on?' am':'')+'"><i class="ti '+o.i+'"></i></div><div class="pickname">'+o.l+'</div><div class="radio'+(on?' on':'')+'">'+(on?'<i class="ti ti-check"></i>':'')+'</div></div>'}).join('')
+ +'<button class="bigbtn" data-go="closesheet"><i class="ti ti-clock"></i>SCHEDULE</button>';
+}
+var SEENS={
+ shop:{msg:"Perfect, I'll square away the customer.",sent:'You · Sent 7:58a',read:[{i:'RG',n:'Ray Garza',t:'7:59a'},{i:'LM',n:'Luis Mendez',t:'8:00a'}],del:[{i:'TK',n:'Theo Krause'}]},
+ shop_good:{msg:"Good. Luis, you free to ride along?",sent:'You · Sent 7:52a',read:[{i:'LM',n:'Luis Mendez',t:'7:53a'},{i:'RG',n:'Ray Garza',t:'7:54a'},{i:'TK',n:'Theo Krause',t:'7:56a'}],del:[]},
+ cust1:{msg:"We've got you, Dale. Dispatching a tech first thing — I'll send an estimate shortly.",sent:'You · Sent Jun 12 · 4:10p',read:[{i:'DW',n:'Dale · Wheeler Drilling',t:'Jun 12 · 4:55p'}],del:[]},
+ cust2:{msg:"Luis is on site now — firm update by noon.",sent:'You · Sent 8:32a',read:[{i:'DW',n:'Dale · Wheeler Drilling',t:'8:33a'}],del:[]},
+ intl1:{msg:"Yeah, grab it. Let's confirm before we quote anything firm.",sent:'You · Sent 6:26a',read:[{i:'LM',n:'Luis Mendez',t:'6:30a'},{i:'RG',n:'Ray Garza',t:'6:41a'}],del:[]}
+};
+function seenBody(key){var d=SEENS[key]||SEENS.shop;
+ var h='<div class="seenmsgprev"><div class="pv">'+d.msg+'</div><div class="mt">'+d.sent.toUpperCase()+'</div></div>';
+ if(d.read.length){h+='<div class="seenlabel">READ · '+d.read.length+'</div>'+d.read.map(function(r){return '<div class="seenrow"><div class="av" style="width:34px;height:34px">'+r.i+'</div><div style="font-size:14px;color:#f0eee9">'+r.n+'</div><span class="seenrt" style="color:#6ea8d8"><i class="ti ti-checks"></i>'+r.t+'</span></div>'}).join('')}
+ if(d.del.length){h+='<div class="seenlabel">DELIVERED · '+d.del.length+'</div>'+d.del.map(function(r){return '<div class="seenrow"><div class="av" style="width:34px;height:34px">'+r.i+'</div><div style="font-size:14px;color:#f0eee9">'+r.n+'</div><span class="seenrt" style="color:#7e858c"><i class="ti ti-check"></i>Not opened</span></div>'}).join('')}
+ return h;
+}
+function newActionBody(){
+ return [['ti-clipboard-plus','New job','newjob:blank'],['ti-message-plus','New chat','sheet:newchat'],['ti-file-text','New estimate','closesheet']].map(function(a){return '<div class="pickrow" data-go="'+a[2]+'"><div class="picico am"><i class="ti '+a[0]+'"></i></div><div class="pickname">'+a[1]+'</div><i class="ti ti-chevron-right" style="color:#5f666d;font-size:18px"></i></div>'}).join('');
+}
+function noteBody(i){curNoteStep=i;var step=TL_STEPS[i];
+ return '<div style="display:flex;align-items:center;justify-content:space-between;margin:2px 0 4px"><span style="font-size:12px;color:#9aa3ab">Step</span><span class="upill" style="background:rgba(244,169,43,.16);color:#f4b657;font-family:\'Oswald\';font-weight:600;font-size:10px;letter-spacing:.6px">'+step.name.toUpperCase()+'</span></div>'
+ +'<div class="vis"><i class="ti ti-eye"></i>Visible to the customer on their tracker</div>'
+ +'<textarea class="cinput" id="noteInput" rows="3" placeholder="Write an update the customer will see…"></textarea>'
+ +'<div class="cact"><button class="cbtn ghost" data-go="closesheet">Cancel</button><button class="cbtn post" data-action="note-post">Post note</button></div>';
+}
+
+var SHEETS={
+ active:{t:'Active jobs · 7',f:function(){return jobRows(SERVICE_IDS)}},
+ due:{t:'Due today · 3',f:function(){return jobRows(['wheeler','sanjuan','durango'])}},
+ parts:{t:'Awaiting parts · 2',f:function(){return jobRows(['mesa','aztec'])}},
+ onsite:{t:'On-site now · 1',f:function(){return jobRows(['wheeler'])}},
+ roster:{t:'Full roster · 6',f:function(){return crewRows(roster)}},
+ attn:{t:'Needs attention · 6',f:function(){return attnRows(attn)}},
+ newchat:{t:'New chat',f:newchatBody},
+ sched:{t:'Schedule message',f:schedBody},
+ seen:{t:'Seen by',f:function(){return seenBody(curSeen)}},
+ 'new':{t:'Create new',f:newActionBody},
+ note:{t:'Add note',f:function(){return noteBody(curNoteStep)}},
+ attachjob:{t:'Attach call to a job',f:attachBody}
+};
+function openSheet(k,arg){var d=SHEETS[k];if(!d)return;if(k==='note')curNoteStep=arg;if(k==='seen')curSeen=arg||'shop';if(k==='newchat')taggedJob=null;el('stitle').textContent=d.t;el('sbody').innerHTML=d.f();el('bd').classList.add('open');el('sheet').classList.add('open')}
+function closeSheet(){el('bd').classList.remove('open');el('sheet').classList.remove('open')}
+
+// ---------- CALLS + CREATE JOB ----------
+var cfToastTimer=null;
+function showToast(msg){el('cftoasttxt').textContent=msg;el('cftoast').classList.add('show');if(cfToastTimer)clearTimeout(cfToastTimer);cfToastTimer=setTimeout(function(){el('cftoast').classList.remove('show')},2000)}
+var CALLS=[
+ {ini:'DW',name:'Dale Wheeler',dir:'in',time:'7:42a',dur:'4m 38s',biz:'Wheeler Drilling',sum:'Genset down again — flagged urgent before the night shift.',badges:[{t:'WO-1043',k:'job',i:'ti-clipboard-check'},{t:'2',k:'hl',i:'ti-highlight'}],job:true},
+ {ini:'AW',name:'Aztec Well Service',dir:'out',time:'Yest',dur:'2m 10s',biz:'',sum:'Confirmed the injector ETA — Jun 16.',badges:[{t:'Attached · WO-1039',k:'job',i:'ti-link'}],job:true},
+ {ini:'',name:'(505) 555-0148',dir:'missed',time:'Yest',dur:'Voicemail · 0:34',biz:'Unknown caller',sum:'"…do you do mobile genset service out near Bloomfield?"',badges:[{t:'Voicemail',k:'vm',i:'ti-microphone'},{t:'New caller',k:'new',i:'ti-sparkles'}],job:false},
+ {ini:'SJ',name:'San Juan Transit',dir:'in',time:'Mon',dur:'6m 02s',biz:'',sum:'Coolant leak follow-up; wants a timeline estimate.',badges:[{t:'Attached · WO-1041',k:'job',i:'ti-link'}],job:true},
+ {ini:'MH',name:'Mesa Haul',dir:'in',time:'Mon',dur:'3m 20s',biz:'',sum:'Checking when the turbo arrives.',badges:[{t:'Attached · WO-1037',k:'job',i:'ti-link'},{t:'1',k:'hl',i:'ti-highlight'}],job:true},
+ {ini:'',name:'(505) 555-0177',dir:'missed',time:'Sun',dur:'Voicemail · 0:48',biz:'Four Corners Ready-Mix',sum:'"Mixer truck won\'t start, think it\'s electrical — need someone today."',badges:[{t:'Voicemail',k:'vm',i:'ti-microphone'}],job:false}
+];
+var clDirIcon={in:'ti-arrow-down-left',out:'ti-arrow-up-right',missed:'ti-arrow-down-left'};
+var clFilter='all';
+function renderCallLog(){
+ var q=(el('clSearch')?el('clSearch').value:'').toLowerCase().trim();
+ var rows=CALLS.filter(function(c){if(clFilter==='missed'&&c.dir!=='missed')return false;if(clFilter==='jobs'&&!c.job)return false;if(q&&((c.name+' '+c.biz+' '+c.sum).toLowerCase().indexOf(q)<0))return false;return true});
+ if(!rows.length){el('callList').innerHTML='<div class="cf-nores">No calls match</div>';return}
+ el('callList').innerHTML=rows.map(function(c){var i=CALLS.indexOf(c);
+  var av=c.ini?c.ini:'<i class="ti ti-phone qm"></i>';
+  var badges=c.badges.map(function(b){return '<span class="cf-bdg '+b.k+'"><i class="ti '+b.i+'"></i>'+b.t+'</span>'}).join('');
+  var meta=c.dur+(c.biz?' · '+c.biz:'');
+  return '<div class="cf-crow" data-action="cl-open" data-i="'+i+'"><div class="cf-cav">'+av+'<span class="cf-dirb '+c.dir+'"><i class="ti '+clDirIcon[c.dir]+'"></i></span></div><div class="cf-cmain"><div class="cf-r1"><span class="cf-nm'+(c.dir==='missed'?' miss':'')+'">'+c.name+'</span><span class="cf-tm">'+c.time+'</span></div><div class="cf-sum">'+c.sum+'</div><div class="cf-r3"><span class="cf-dur">'+meta+'</span>'+badges+'</div></div><div class="cf-rplay" data-action="cl-play" data-vm="'+(c.dir==='missed'?'1':'0')+'"><i class="ti ti-player-play"></i></div></div>'
+ }).join('');
+}
+function openCallDetail(i){var c=CALLS[i]||CALLS[0];
+ el('cdAv').innerHTML=c.ini?c.ini:'<i class="ti ti-phone" style="font-size:18px;color:#7e858c"></i>';
+ el('cdName').textContent=c.name;el('cdBiz').textContent=c.biz||'Unknown caller';
+ var dmap={in:['ti-phone-incoming','Incoming'],out:['ti-phone-outgoing','Outgoing'],missed:['ti-phone-x','Missed']};
+ var dirEl=document.getElementById('sc-calldetail').querySelector('.cf-dir');dirEl.innerHTML='<i class="ti '+dmap[c.dir][0]+'"></i>'+dmap[c.dir][1];
+ el('cdMeta').textContent=dmap[c.dir][1]+' · '+c.time+' · '+c.dur;
+ buildWave();
+}
+var cdBars=null,cdPos=0,cdPlaying=false,cdTimer=null,CDHL={};
+function buildWave(){var wave=el('cdWave');if(!wave)return;
+ if(!cdBars){[16,17,18,19,25,26,27].forEach(function(x){CDHL[x]=1});cdBars=[];wave.innerHTML='';for(var i=0;i<34;i++){var b=document.createElement('div');b.className='cf-wb';b.style.height=(CDHL[i]?34:(7+Math.round(Math.abs(Math.sin(i*0.7))*16)+(i%4)*2))+'px';b.setAttribute('data-action','cd-wave');b.setAttribute('data-i',i);wave.appendChild(b);cdBars.push(b)}}
+ cdStop();cdPos=0;cdPaint()}
+function cdPaint(){cdBars.forEach(function(b,i){b.style.background=CDHL[i]?'#f4b657':(i<cdPos?'#f4a92b':'#3a4047')})}
+function cdFmt(p){var s=Math.round(p/34*278);return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2)}
+function cdSetPos(p){cdPos=Math.max(0,Math.min(34,p));cdPaint();el('cdCur').textContent=cdFmt(cdPos)}
+function cdStop(){cdPlaying=false;el('cdPlay').innerHTML='<i class="ti ti-player-play"></i>';if(cdTimer){clearInterval(cdTimer);cdTimer=null}}
+function cdPlayToggle(){if(cdPlaying){cdStop();return}cdPlaying=true;el('cdPlay').innerHTML='<i class="ti ti-player-pause"></i>';if(cdPos>=34)cdSetPos(0);cdTimer=setInterval(function(){if(cdPos>=34){cdStop();return}cdSetPos(cdPos+1)},170)}
+function cdJump(n){var idx=n===1?20:28;cdSetPos(idx);var line=el(n===1?'cdHl1':'cdHl2');if(line){line.scrollIntoView({block:'center',behavior:'smooth'});line.classList.add('flash');setTimeout(function(){line.classList.remove('flash')},700)}}
+var acHlOn=false,acMuteOn=false;
+function resetActive(){acHlOn=false;acMuteOn=false;el('acHl').classList.remove('on');var lv=el('acLive');if(lv)lv.classList.remove('livehl');el('acHlTxt').innerHTML='Highlight<span class="sub">&nbsp;&nbsp;or say “highlight this”</span>';el('acMute').classList.remove('on');el('acMute').querySelector('i').className='ti ti-microphone';el('acMuteLbl').textContent='Mute';el('acTsection').classList.remove('collapsed')}
+function acHlToggle(){acHlOn=!acHlOn;el('acHl').classList.toggle('on',acHlOn);el('acLive').classList.toggle('livehl',acHlOn);el('acHlTxt').innerHTML=acHlOn?'Highlighting…<span class="sub">&nbsp;&nbsp;tap or say “end highlight”</span>':'Highlight<span class="sub">&nbsp;&nbsp;or say “highlight this”</span>'}
+function acMuteToggle(){acMuteOn=!acMuteOn;el('acMute').classList.toggle('on',acMuteOn);el('acMute').querySelector('i').className=acMuteOn?'ti ti-microphone-off':'ti ti-microphone';el('acMuteLbl').textContent=acMuteOn?'Muted':'Mute'}
+var njSel={urg:'High',tpl:'Genset service'};
+function njRoot(){return document.getElementById('sc-newjob')}
+function njCloseMenus(except){njRoot().querySelectorAll('.nj-self').forEach(function(f){if(f!==except)f.classList.remove('open')})}
+function njSetSel(g,val,color){var f=njRoot().querySelector('.nj-self[data-sel="'+g+'"]');f.querySelector('.vt').textContent=val;njSel[g]=val;var dot=f.querySelector('.val .nj-udot');if(dot&&color)dot.style.background=color;f.querySelectorAll('.nj-opt').forEach(function(o){o.classList.toggle('on',o.getAttribute('data-val')===val)})}
+function njSetTechs(list){njRoot().querySelectorAll('.nj-tc[data-tech]').forEach(function(c){c.classList.toggle('sel',list.indexOf(c.getAttribute('data-tech'))>-1)})}
+function openNewJob(mode){var fromcall=mode!=='blank';
+ el('njTitle').textContent=fromcall?'Review new job':'New job';
+ el('njSub').style.display=fromcall?'':'none';el('njBanner').style.display=fromcall?'':'none';el('njMatched').style.display=fromcall?'':'none';el('njSugg').style.display=fromcall?'':'none';el('njSRecLine').style.display=fromcall?'':'none';
+ njRoot().querySelectorAll('.nj-prov-ic').forEach(function(ic){ic.style.display=fromcall?'':'none'});
+ if(fromcall){el('njCustAv').textContent='DW';el('njCustN').textContent='Wheeler Drilling';el('njCustS').textContent='Dale Wheeler · existing customer';el('njEquip').value='CAT 3512 genset';el('njLoc').value='On-site · Hwy 64 pad';el('njProblem').value="Won't hold load above 60% — suspected fuel injection or governor. Hard deadline before tonight's shift change.";njSetSel('urg','High','#f4a92b');njSetSel('tpl','Genset service',null);njSetTechs(['Luis Mendez']);}
+ else{el('njCustAv').textContent='+';el('njCustN').textContent='Select customer';el('njCustS').textContent='Tap to choose or add';el('njEquip').value='';el('njLoc').value='';el('njProblem').value='';njSetSel('urg','Medium','#6ea8d8');njSetSel('tpl','Genset service',null);njSetTechs([]);}
+ el('njSuccess').classList.remove('on');njCloseMenus(null);
+}
+function njSubmit(){var techs=[].map.call(njRoot().querySelectorAll('.nj-tc.sel[data-tech]'),function(c){return c.getAttribute('data-tech')});
+ var who;if(!techs.length)who='Unassigned';else if(techs.length===1)who=techs[0];else if(techs.length===2)who=techs[0]+' & '+techs[1];else who=techs[0]+', '+techs[1]+' +'+(techs.length-2);
+ el('njSTech').textContent=who;el('njSNotif').textContent=techs.length>1?'Techs notified':(techs.length===1?'Tech notified':'No tech assigned');
+ el('njSTpl').textContent=njSel.tpl;el('njSUrg').textContent=njSel.urg;el('njSwo').textContent='WO-1043 · '+el('njCustN').textContent.toUpperCase();
+ el('njSuccess').classList.add('on')}
+var ATTACH=[{wo:'WO-1029',biz:'Wheeler Drilling',veh:'CAT 966 loader',st:'Awaiting parts',c:'#f4b657'},{wo:'WO-1041',biz:'San Juan Transit',veh:'Cummins ISX15',st:'In progress',c:'#7bbf6a'},{wo:'WO-1037',biz:'Mesa Haul',veh:'Detroit DD15',st:'Awaiting parts',c:'#f4b657'},{wo:'WO-1039',biz:'Aztec Well Service',veh:'Cummins QSK19',st:'Awaiting parts',c:'#f4b657'},{wo:'WO-1033',biz:'Durango Logging',veh:'CAT C18',st:'Estimate sent',c:'#f4b657'}];
+function attachRows(q){q=(q||'').toLowerCase().trim();var list=ATTACH.filter(function(j){return !q||(j.wo+' '+j.biz+' '+j.veh).toLowerCase().indexOf(q)>-1});return list.length?list.map(function(j){return '<div class="cf-jrow" data-action="attach-pick" data-wo="'+j.wo+'" data-biz="'+j.biz+'"><div class="cf-jic"><i class="ti ti-engine"></i></div><div class="cf-jmn"><div class="cf-jwo">'+j.wo+'</div><div class="cf-jbiz">'+j.biz+'</div><div class="cf-jveh">'+j.veh+'</div></div><span class="upill" style="background:'+(j.c==='#7bbf6a'?'rgba(123,191,106,.16)':'rgba(244,169,43,.16)')+';color:'+j.c+'">'+j.st+'</span></div>'}).join(''):'<div class="cf-nores">No open jobs match</div>'}
+function attachBody(){return '<div class="cf-searchwrap" style="margin:2px 0 4px"><i class="ti ti-search"></i><input class="cf-search" id="attachSearch" placeholder="Search open jobs…"></div><div class="cf-slbl">SUGGESTED</div><div class="cf-jrow sugg" data-action="attach-pick" data-wo="WO-1042" data-biz="Wheeler Drilling"><div class="cf-jic"><i class="ti ti-engine"></i></div><div class="cf-jmn"><div class="cf-jwo">WO-1042 <span class="cf-matchtag">matches this call</span></div><div class="cf-jbiz">Wheeler Drilling</div><div class="cf-jveh">CAT 3512 genset</div></div><span class="upill" style="background:rgba(123,191,106,.16);color:#7bbf6a">In progress</span></div><div class="cf-slbl">ALL OPEN JOBS</div><div id="attachList">'+attachRows('')+'</div>'}
+
+// ---------- ROUTER ----------
+var navStack=[];var curJob='wheeler';var curChat='shop';var curNoteStep=2;var curSeen='shop';
+var SCREENMAP={details:'sc-details',timeline:'sc-timeline',perjob:'sc-perjob',chat:'sc-chat',newjob:'sc-newjob',incoming:'sc-incoming',active:'sc-active',calldetail:'sc-calldetail'};
+function showTab(name){
+ navStack.forEach(function(id){el(id).classList.remove('show')});navStack=[];
+ ['dash','service','messages','calls'].forEach(function(t){el('tab-'+t).classList.toggle('active',t===name)});
+ var labelmap={dash:'dash',service:'service',messages:'messages',calls:'calls'};
+ var nis=el('nav').querySelectorAll('.ni');nis.forEach(function(n){n.classList.remove('active')});
+ var idx={dash:0,service:1,messages:3,calls:4}[name];if(idx!=null)nis[idx].classList.add('active');
+ el('nav').classList.remove('hidden');
+}
+function pushScreen(key){
+ var id=SCREENMAP[key];if(!id)return;
+ var s=el(id);s.style.zIndex=20+navStack.length;s.classList.add('show');navStack.push(id);
+ el('nav').classList.add('hidden');
+}
+function back(){var id=navStack.pop();if(id)el(id).classList.remove('show');if(navStack.length===0)el('nav').classList.remove('hidden')}
+
+function go(cmd){
+ var p=cmd.split(':');var k=p[0];var v=p[1];
+ if(k==='tab'){closeSheet();showTab(v);}
+ else if(k==='job'){closeSheet();fillDetails(v);pushScreen('details');}
+ else if(k==='screen'){if(v==='timeline'){renderTL();renderTLCust();tlSetView('internal');}if(v==='perjob'){pjMode('cust');}if(v==='active'){resetActive();}pushScreen(v);}
+ else if(k==='calldetail'){closeSheet();openCallDetail(parseInt(v||'0'));pushScreen('calldetail');}
+ else if(k==='newjob'){closeSheet();openNewJob(v||'blank');pushScreen('newjob');}
+ else if(k==='chat'){closeSheet();openChat(v);pushScreen('chat');}
+ else if(k==='back'){back();}
+ else if(k==='sheet'){openSheet(v);}
+ else if(k==='closesheet'){closeSheet();}
+}
+function tlSetView(v){
+ var ci=v==='internal';
+ $('[data-v="internal"]',el('sc-timeline')).classList.toggle('active',ci);
+ $('[data-v="customer"]',el('sc-timeline')).classList.toggle('active',!ci);
+ el('tlInternal').classList.toggle('hideme',!ci);
+ el('tlCustomer').classList.toggle('hideme',ci);
+ el('tlCustFoot').classList.toggle('hideme',ci);
+ el('tlEditBtn').style.display=ci?'flex':'none';
+}
+
+// ---------- delegated events ----------
+document.querySelector('.smw-proto').addEventListener('click',function(e){
+ var g=e.target.closest('[data-go]');
+ if(g){go(g.getAttribute('data-go'));return;}
+ var tt=e.target.closest('[data-toast]');
+ if(tt){showToast(tt.getAttribute('data-toast'));return;}
+ if(!e.target.closest('.nj-self'))njCloseMenus(null);
+ var a=e.target.closest('[data-action]');
+ if(!a)return;
+ var act=a.getAttribute('data-action');
+ if(act==='pj'){pjMode(a.getAttribute('data-seg'));}
+ else if(act==='tl-view'){tlSetView(a.getAttribute('data-v'));}
+ else if(act==='tl-edit'){tlEdit=!tlEdit;a.innerHTML=tlEdit?'<i class="ti ti-check"></i>Done':'<i class="ti ti-pencil"></i>Edit';renderTL();}
+ else if(act==='tl-step'){openSheet('note',parseInt(a.getAttribute('data-i')));}
+ else if(act==='del-step'){var i=parseInt(a.getAttribute('data-i'));TL_STEPS.splice(i,1);renderTL();e.stopPropagation();}
+ else if(act==='add-step'){TL_STEPS.push({name:'New step',meta:'',state:'up'});renderTL();}
+ else if(act==='add-open'){var h=el('dHist');h.insertAdjacentHTML('afterbegin','<div class="he"><span class="hdot" style="background:#7bbf6a"></span><div style="flex:1"><div class="hs">Update posted</div><div class="hby">by Marc</div></div><span class="ht">Just now</span></div>');}
+ else if(act==='seen'){openSheet('seen',a.getAttribute('data-seen'));}
+ else if(act==='sched-open'){openSheet('sched');}
+ else if(act==='crew-pick'){var id=a.getAttribute('data-id');crewPick[id]=!crewPick[id];el('sbody').innerHTML=newchatBody();}
+ else if(act==='tag-open'){el('stitle').textContent='Tag a job';el('sbody').innerHTML=tagPickBody();}
+ else if(act==='tag-back'){el('stitle').textContent='New chat';el('sbody').innerHTML=newchatBody();}
+ else if(act==='tag-pick'){taggedJob=a.getAttribute('data-id');el('stitle').textContent='New chat';el('sbody').innerHTML=newchatBody();}
+ else if(act==='tag-remove'){taggedJob=null;el('sbody').innerHTML=newchatBody();}
+ else if(act==='sched-pick'){schedPick=parseInt(a.getAttribute('data-i'));el('sbody').innerHTML=schedBody();}
+ else if(act==='note-post'){var inp=el('noteInput');var txt=(inp&&inp.value.trim())||'Thermostat & temp sensor are on order — due in Wednesday. We\'ll be back on it the moment they land.';TL_CUST[curNoteStep].note=txt;renderTLCust();closeSheet();tlSetView('customer');}
+ else if(act==='cl-open'){openCallDetail(parseInt(a.getAttribute('data-i')||'0'));pushScreen('calldetail');}
+ else if(act==='cl-play'){showToast(a.getAttribute('data-vm')==='1'?'Playing voicemail':'Playing recording');}
+ else if(act==='cl-filter'){clFilter=a.getAttribute('data-f');document.querySelectorAll('.cf-fchip').forEach(function(c){c.classList.remove('on')});a.classList.add('on');renderCallLog();}
+ else if(act==='cl-incoming'){pushScreen('incoming');}
+ else if(act==='cl-dial'){resetActive();pushScreen('active');}
+ else if(act==='inc-accept'){back();resetActive();pushScreen('active');}
+ else if(act==='ac-hl'){acHlToggle();}
+ else if(act==='ac-mute'){acMuteToggle();}
+ else if(act==='ac-collapse'){el('acTsection').classList.toggle('collapsed');}
+ else if(act==='ac-end'){back();openCallDetail(0);pushScreen('calldetail');}
+ else if(act==='cd-play'){cdPlayToggle();}
+ else if(act==='cd-wave'){cdSetPos(parseInt(a.getAttribute('data-i'))+1);}
+ else if(act==='cd-jump'){cdJump(parseInt(a.getAttribute('data-j')));}
+ else if(act==='cd-attach'){openSheet('attachjob');}
+ else if(act==='attach-pick'){closeSheet();showToast('Call attached to '+a.getAttribute('data-wo')+' · '+a.getAttribute('data-biz'));}
+ else if(act==='nj-sel'){var was=a.classList.contains('open');njCloseMenus(a);a.classList.toggle('open',!was);}
+ else if(act==='nj-opt'){var f=a.closest('.nj-self');var val=a.getAttribute('data-val');f.querySelectorAll('.nj-opt').forEach(function(o){o.classList.remove('on')});a.classList.add('on');if(val==='__custom__'){f.querySelector('.vt').textContent='Custom timeline';njSel.tpl='Custom timeline';f.classList.remove('open');showToast('New custom timeline — you can save it as a template');}else{njSel[f.getAttribute('data-sel')]=val;f.querySelector('.vt').textContent=val;var dt=f.querySelector('.val .nj-udot');if(dt&&a.getAttribute('data-color'))dt.style.background=a.getAttribute('data-color');f.classList.remove('open');}}
+ else if(act==='nj-tech'){a.classList.toggle('sel');var lt=njRoot().querySelector('[data-action="nj-later"]');if(lt)lt.classList.remove('sel');}
+ else if(act==='nj-later'){var on=a.classList.contains('sel');njRoot().querySelectorAll('.nj-tc[data-tech]').forEach(function(c){c.classList.remove('sel')});a.classList.toggle('sel',!on);}
+ else if(act==='nj-submit'){njSubmit();}
+ else if(act==='nj-again'){el('njSuccess').classList.remove('on');}
+ else if(act==='nj-prov'){showToast(a.getAttribute('data-warn')?'The app wasn\'t sure — please verify':(a.getAttribute('data-bulb')?'Suggested from the equipment':'Jump to where this was said on the call'));}
+ else if(act==='nj-cust'){showToast('Pick or add a customer');}
+});
+document.querySelector('.smw-proto').addEventListener('input',function(e){
+ if(e.target.id==='clSearch'){renderCallLog();}
+ else if(e.target.id==='attachSearch'){var lst=el('attachList');if(lst)lst.innerHTML=attachRows(e.target.value);}
+});
+
+renderService();renderInbox();renderTL();renderTLCust();renderCallLog();showTab('dash');
+})();
+</script>
+</body>
+</html>
